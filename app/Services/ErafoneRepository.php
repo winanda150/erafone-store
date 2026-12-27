@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 
@@ -44,7 +45,12 @@ class ErafoneRepository
 
     public function findUserByNip(string $nip): ?User
     {
-        $doc = $this->firestore->getDocument('users', strtoupper(trim($nip)));
+        $cleanNip = strtoupper(trim($nip));
+        if (! FirestoreClient::isValidDocumentId($cleanNip)) {
+            return null;
+        }
+
+        $doc = $this->firestore->getDocument('users', $cleanNip);
 
         return $doc ? new User($doc) : null;
     }
@@ -79,6 +85,12 @@ class ErafoneRepository
     public function createUser(array $data, ?User $actor = null): User
     {
         $nip = strtoupper(trim((string) $data['nip']));
+        if (preg_match('/^[A-Z0-9][A-Z0-9_-]{2,31}$/', $nip) !== 1) {
+            throw ValidationException::withMessages([
+                'nip' => 'Format NIP tidak valid.',
+            ]);
+        }
+
         $email = strtolower(trim((string) $data['email']));
 
         foreach ($this->listUsers() as $existing) {
@@ -95,9 +107,17 @@ class ErafoneRepository
         }
 
         $now = now()->toIso8601String();
-        $plainPassword = (string) ($data['password'] ?? 'erafone2026');
+        $rawPassword = (string) ($data['password'] ?? '');
+        if ($rawPassword === '') {
+            throw ValidationException::withMessages([
+                'password' => 'Kata sandi wajib diisi untuk akun baru.',
+            ]);
+        }
+
+        $plainPassword = $rawPassword;
         $status = (string) ($data['status'] ?? 'Aktif');
-        $name = trim((string) $data['name']);
+        $name = $this->sanitizeText((string) $data['name']);
+        $branch = $this->sanitizeText((string) $data['branch']);
         $firebaseUid = '';
 
         if ($this->firebaseAuth->isConfigured()) {
@@ -110,7 +130,7 @@ class ErafoneRepository
             'name' => $name,
             'email' => $email,
             'role' => (string) $data['role'],
-            'branch' => trim((string) $data['branch']),
+            'branch' => $branch,
             'status' => $status,
             'password_hash' => Hash::make($plainPassword),
             'last_login' => 'Belum login',
@@ -154,22 +174,38 @@ class ErafoneRepository
 
         if (! $existing) {
             throw ValidationException::withMessages([
-                'nip' => "User {$nip} tidak ditemukan.",
+                'nip' => 'User tidak ditemukan.',
             ]);
+        }
+
+        if ($actor !== null && $existing->nip === $actor->nip) {
+            if ((string) $data['role'] !== 'Area Manager') {
+                throw ValidationException::withMessages([
+                    'role' => 'Anda tidak dapat menurunkan peran Area Manager pada akun Anda sendiri.',
+                ]);
+            }
+            if ((string) $data['status'] !== 'Aktif') {
+                throw ValidationException::withMessages([
+                    'status' => 'Anda tidak dapat menonaktifkan akun Anda sendiri yang sedang aktif.',
+                ]);
+            }
         }
 
         $now = now()->toIso8601String();
         $fields = [
-            'name' => trim((string) $data['name']),
+            'name' => $this->sanitizeText((string) $data['name']),
             'email' => $email,
             'role' => (string) $data['role'],
-            'branch' => trim((string) $data['branch']),
+            'branch' => $this->sanitizeText((string) $data['branch']),
             'status' => (string) $data['status'],
             'updated_at' => $now,
         ];
 
         if (! empty($data['password'])) {
             $fields['password_hash'] = Hash::make((string) $data['password']);
+            $fields['remember_token'] = null;
+        } elseif ($fields['status'] !== 'Aktif') {
+            $fields['remember_token'] = null;
         }
 
         if ($this->firebaseAuth->isConfigured()) {
@@ -246,7 +282,14 @@ class ErafoneRepository
 
     public function toggleUserStatus(string $nip, ?User $actor = null): User
     {
-        $user = $this->findUserByNip($nip);
+        $targetNip = strtoupper(trim($nip));
+        if ($actor !== null && $targetNip === $actor->nip) {
+            throw ValidationException::withMessages([
+                'user' => 'Anda tidak dapat menonaktifkan akun Anda sendiri yang sedang aktif.',
+            ]);
+        }
+
+        $user = $this->findUserByNip($targetNip);
         if (! $user) {
             throw ValidationException::withMessages(['nip' => 'User tidak ditemukan.']);
         }
@@ -257,6 +300,9 @@ class ErafoneRepository
             'status' => $nextStatus,
             'updated_at' => $now,
         ];
+        if ($nextStatus !== 'Aktif') {
+            $fields['remember_token'] = null;
+        }
 
         if ($this->firebaseAuth->isConfigured()) {
             if ($user->firebase_uid !== '') {
@@ -296,7 +342,7 @@ class ErafoneRepository
         ], $fields));
     }
 
-    public function deleteUser(string $nip, User $actor): void
+    public function deleteUser(string $nip, User $actor): User
     {
         $targetNip = strtoupper(trim($nip));
         if ($targetNip === $actor->nip) {
@@ -307,7 +353,9 @@ class ErafoneRepository
 
         $user = $this->findUserByNip($targetNip);
         if (! $user) {
-            return;
+            throw ValidationException::withMessages([
+                'nip' => 'User tidak ditemukan.',
+            ]);
         }
 
         if ($this->firebaseAuth->isConfigured()) {
@@ -330,6 +378,8 @@ class ErafoneRepository
                 $actor->nip
             ),
         ]);
+
+        return $user;
     }
 
     // ------------------------------------------------------------------
@@ -381,17 +431,27 @@ class ErafoneRepository
     public function recordPurchase(array $data, User $actor): array
     {
         $sku = strtoupper(trim((string) $data['sku']));
-        $name = trim((string) $data['name']);
-        $brand = trim((string) $data['brand']);
-        $supplier = trim((string) $data['supplier']);
+        if (preg_match('/^[A-Z0-9][A-Z0-9_-]{2,39}$/', $sku) !== 1) {
+            throw ValidationException::withMessages(['sku' => 'Format Kode SKU tidak valid.']);
+        }
+
+        $name = $this->sanitizeText((string) $data['name']);
+        $brand = $this->sanitizeText((string) $data['brand']);
+        $supplier = $this->sanitizeText((string) $data['supplier']);
         $buyPrice = (float) $data['buy_price'];
         $sellPrice = (float) ($data['sell_price'] ?? round($buyPrice * 1.15, -3));
         $qty = (int) $data['stock'];
+        if ($qty < 1 || $qty > 500) {
+            throw ValidationException::withMessages(['stock' => 'Jumlah stok masuk harus antara 1 hingga 500 unit per batch.']);
+        }
+
         $imeiSynced = (bool) ($data['imei_synced'] ?? true);
         $now = now()->toIso8601String();
-        $poCode = 'PO-ERF-' . date('ymd') . '-' . strtoupper(substr(bin2hex(random_bytes(2)), 0, 4));
+        $poCode = 'PO-ERF-' . date('ymd') . '-' . strtoupper(substr(bin2hex(random_bytes(3)), 0, 6));
 
-        $imeis = $this->resolveBatchImeis((string) ($data['imeis'] ?? ''), $qty, $imeiSynced);
+        $rawImeisInput = (string) ($data['imeis'] ?? '');
+        $explicitImeisProvided = trim($rawImeisInput) !== '';
+        $imeis = $this->resolveBatchImeis($rawImeisInput, $qty, $imeiSynced);
 
         return $this->firestore->runTransaction(function (FirestoreTransaction $tx) use (
             $sku,
@@ -403,12 +463,24 @@ class ErafoneRepository
             $qty,
             $imeiSynced,
             $imeis,
+            $explicitImeisProvided,
             $poCode,
             $actor,
             $now
         ): array {
             $existingProduct = $tx->get('products', $sku);
             $newStock = $existingProduct ? ((int) ($existingProduct['stock'] ?? 0) + $qty) : $qty;
+
+            if ($explicitImeisProvided) {
+                foreach ($imeis as $imei) {
+                    $existingImei = $tx->get('product_imeis', $imei);
+                    if ($existingImei !== null && ($existingImei['status'] ?? '') === 'terjual') {
+                        throw ValidationException::withMessages([
+                            'imeis' => "IMEI {$imei} sudah tercatat terjual dan tidak dapat didaftarkan ulang.",
+                        ]);
+                    }
+                }
+            }
 
             $productPayload = [
                 'sku' => $sku,
@@ -477,16 +549,20 @@ class ErafoneRepository
     public function updateProductBatch(string $sku, array $data, User $actor): array
     {
         $targetSku = strtoupper(trim($sku));
+        if (preg_match('/^[A-Z0-9][A-Z0-9_-]{2,39}$/', $targetSku) !== 1) {
+            throw ValidationException::withMessages(['sku' => 'Format Kode SKU tidak valid.']);
+        }
+
         $existing = $this->firestore->getDocument('products', $targetSku);
         if (! $existing) {
-            throw ValidationException::withMessages(['sku' => "SKU {$targetSku} tidak ditemukan."]);
+            throw ValidationException::withMessages(['sku' => 'SKU produk tidak ditemukan.']);
         }
 
         $now = now()->toIso8601String();
         $fields = [
-            'name' => trim((string) $data['name']),
-            'brand' => trim((string) $data['brand']),
-            'supplier' => trim((string) $data['supplier']),
+            'name' => $this->sanitizeText((string) $data['name']),
+            'brand' => $this->sanitizeText((string) $data['brand']),
+            'supplier' => $this->sanitizeText((string) $data['supplier']),
             'buy_price' => (float) $data['buy_price'],
             'sell_price' => (float) ($data['sell_price'] ?? $existing['sell_price'] ?? round((float) $data['buy_price'] * 1.15, -3)),
             'stock' => (int) $data['stock'],
@@ -508,12 +584,16 @@ class ErafoneRepository
         return array_merge($existing, $fields);
     }
 
-    public function deleteProductBatch(string $sku, User $actor): void
+    public function deleteProductBatch(string $sku, User $actor): string
     {
         $targetSku = strtoupper(trim($sku));
+        if (preg_match('/^[A-Z0-9][A-Z0-9_-]{2,39}$/', $targetSku) !== 1) {
+            throw ValidationException::withMessages(['sku' => 'Format Kode SKU tidak valid.']);
+        }
+
         $existing = $this->firestore->getDocument('products', $targetSku);
         if (! $existing) {
-            return;
+            throw ValidationException::withMessages(['sku' => 'Batch SKU tidak ditemukan.']);
         }
 
         $this->firestore->commitBatch([
@@ -525,6 +605,8 @@ class ErafoneRepository
                 $actor->nip
             ),
         ]);
+
+        return $targetSku;
     }
 
     // ------------------------------------------------------------------
@@ -549,11 +631,17 @@ class ErafoneRepository
     public function recordSale(array $data, User $actor): array
     {
         $imei = trim((string) $data['imei']);
-        $customer = trim((string) $data['customer']);
+        if (preg_match('/^\d{15}$/', $imei) !== 1) {
+            throw ValidationException::withMessages([
+                'imei' => 'Nomor IMEI harus tepat 15 digit angka.',
+            ]);
+        }
+
+        $customer = $this->sanitizeText((string) $data['customer']);
         $method = (string) $data['method'];
         $status = $method === 'Cicilan 0%' ? 'Menunggu' : 'Lunas';
         $now = now()->toIso8601String();
-        $invoiceCode = 'INV-ERF-' . random_int(1000, 9999);
+        $invoiceCode = 'INV-ERF-' . date('ymd') . '-' . strtoupper(bin2hex(random_bytes(3)));
 
         return $this->firestore->runTransaction(function (FirestoreTransaction $tx) use (
             $imei,
@@ -565,6 +653,10 @@ class ErafoneRepository
             $now,
             $data
         ): array {
+            if ($tx->get('sales', $invoiceCode) !== null) {
+                $invoiceCode = 'INV-ERF-' . date('ymd') . '-' . strtoupper(bin2hex(random_bytes(4)));
+            }
+
             $imeiDoc = $tx->get('product_imeis', $imei);
 
             if ($imeiDoc !== null) {
@@ -576,7 +668,7 @@ class ErafoneRepository
                 $sku = (string) $imeiDoc['sku'];
             } else {
                 $sku = strtoupper(trim((string) ($data['sku'] ?? '')));
-                if ($sku === '') {
+                if ($sku === '' || preg_match('/^[A-Z0-9][A-Z0-9_-]{2,39}$/', $sku) !== 1) {
                     throw ValidationException::withMessages([
                         'imei' => "IMEI {$imei} belum terdaftar di inventaris Erafone.",
                     ]);
@@ -586,7 +678,13 @@ class ErafoneRepository
             $productDoc = $tx->get('products', $sku);
             if (! $productDoc) {
                 throw ValidationException::withMessages([
-                    'sku' => "Produk SKU {$sku} tidak ditemukan.",
+                    'sku' => 'Produk SKU tidak ditemukan.',
+                ]);
+            }
+
+            if ($imeiDoc === null && (bool) ($productDoc['imei_synced'] ?? true)) {
+                throw ValidationException::withMessages([
+                    'imei' => "IMEI {$imei} tidak terdaftar pada stok resmi {$productDoc['name']}.",
                 ]);
             }
 
@@ -597,11 +695,10 @@ class ErafoneRepository
                 ]);
             }
 
+            // Always calculate unit price and total server-side from catalog (never trust client total)
             $unitPrice = (float) ($productDoc['sell_price'] ?? $productDoc['buy_price'] ?? 0);
-            $qty = max(1, (int) ($data['qty'] ?? 1));
-            $total = isset($data['total']) && (float) $data['total'] > 0
-                ? (float) $data['total']
-                : $unitPrice * $qty;
+            $qty = 1;
+            $total = $unitPrice * $qty;
 
             $salePayload = [
                 'code' => $invoiceCode,
@@ -611,8 +708,9 @@ class ErafoneRepository
                 'brand' => (string) ($productDoc['brand'] ?? ''),
                 'imei' => $imei,
                 'qty' => $qty,
-                'unit_price' => $qty > 0 ? round($total / $qty, 2) : $unitPrice,
+                'unit_price' => $unitPrice,
                 'cashier' => "{$actor->role} {$actor->name} • {$actor->branch}",
+                'branch' => $actor->branch,
                 'user_nip' => $actor->nip,
                 'method' => $method,
                 'total' => $total,
@@ -652,29 +750,70 @@ class ErafoneRepository
 
     public function markSalePaid(string $code, User $actor): array
     {
-        $existing = $this->firestore->getDocument('sales', $code);
-        if (! $existing) {
-            throw ValidationException::withMessages(['code' => "Invoice {$code} tidak ditemukan."]);
+        $cleanCode = strtoupper(trim($code));
+        if (! FirestoreClient::isValidDocumentId($cleanCode)) {
+            throw ValidationException::withMessages(['code' => 'Kode invoice tidak valid.']);
         }
 
-        $now = now()->toIso8601String();
-        $fields = [
-            'status' => 'Lunas',
-            'updated_at' => $now,
-        ];
+        return $this->firestore->runTransaction(function (FirestoreTransaction $tx) use ($cleanCode, $actor): array {
+            $existing = $tx->get('sales', $cleanCode);
+            if (! $existing) {
+                throw ValidationException::withMessages(['code' => 'Invoice tidak ditemukan.']);
+            }
 
-        $this->firestore->commitBatch([
-            ['type' => 'update', 'collection' => 'sales', 'id' => $code, 'data' => $fields],
-            $this->activityOperation(
-                "Penjualan • {$actor->branch}",
-                "{$code} ({$existing['customer']}) ditandai Lunas",
-                'penjualan',
-                $actor->nip,
-                $now
-            ),
-        ]);
+            $this->authorizeSaleBranchAccess($existing, $actor);
 
-        return array_merge($existing, $fields);
+            if (($existing['status'] ?? '') === 'Lunas') {
+                throw ValidationException::withMessages(['code' => "Invoice {$cleanCode} sudah berstatus Lunas."]);
+            }
+
+            $now = now()->toIso8601String();
+            $fields = [
+                'status' => 'Lunas',
+                'updated_at' => $now,
+            ];
+
+            $tx->update('sales', $cleanCode, $fields);
+            $tx->set('activity_logs', 'LOG-' . date('ymdHis') . '-' . strtoupper(substr(bin2hex(random_bytes(2)), 0, 4)), [
+                'title' => "Penjualan • {$actor->branch}",
+                'description' => "{$cleanCode} ({$existing['customer']}) ditandai Lunas",
+                'module' => 'penjualan',
+                'actor_nip' => $actor->nip,
+                'created_at' => $now,
+            ]);
+
+            return array_merge($existing, $fields);
+        });
+    }
+
+    /**
+     * Ensure non-Area Manager staff can only mutate invoices belonging to their assigned branch or recorded by themselves.
+     *
+     * @param  array<string, mixed>  $sale
+     */
+    private function authorizeSaleBranchAccess(array $sale, User $actor): void
+    {
+        if ($actor->isAreaManager()) {
+            return;
+        }
+
+        if (($sale['user_nip'] ?? '') !== '' && $sale['user_nip'] === $actor->nip) {
+            return;
+        }
+
+        $actorBranch = strtolower(trim($actor->branch));
+        $saleBranch = strtolower(trim((string) ($sale['branch'] ?? '')));
+
+        if ($saleBranch === '' && ! empty($sale['cashier']) && str_contains((string) $sale['cashier'], '•')) {
+            $parts = explode('•', (string) $sale['cashier'], 2);
+            $saleBranch = strtolower(trim($parts[1] ?? ''));
+        }
+
+        if ($actorBranch !== '' && $saleBranch !== '' && $actorBranch === $saleBranch) {
+            return;
+        }
+
+        throw new AuthorizationException('Akses ditolak: Anda hanya dapat mengubah status invoice pada cabang penempatan Anda.');
     }
 
     // ------------------------------------------------------------------
@@ -1000,7 +1139,9 @@ class ErafoneRepository
         }
 
         $now = now()->toIso8601String();
-        $defaultPassword = env('ERAFONE_ADMIN_PASSWORD', '2501010182');
+        $configuredPassword = trim((string) config('firebase.seed_admin_password', ''));
+        $generatedEphemeral = $configuredPassword === '';
+        $defaultPassword = $generatedEphemeral ? bin2hex(random_bytes(8)) : $configuredPassword;
         $defaultPasswordHash = Hash::make($defaultPassword);
 
         $users = [
@@ -1037,7 +1178,12 @@ class ErafoneRepository
 
         $this->seedOperationalData($now);
 
-        return ['seeded' => true, 'message' => 'Data awal Erafone Admin berhasil disimpan ke Cloud Firestore.'];
+        $msg = 'Data awal Erafone Admin berhasil disimpan ke Cloud Firestore.';
+        if ($generatedEphemeral) {
+            $msg .= " Sandi acak sekali-pakai untuk ERF-USR-001: {$defaultPassword} (segera ubah atau atur ERAFONE_ADMIN_PASSWORD).";
+        }
+
+        return ['seeded' => true, 'message' => $msg];
     }
 
     /**
@@ -1275,7 +1421,27 @@ class ErafoneRepository
         $docs = $this->firestore->listDocuments('activity_logs');
         usort($docs, fn (array $a, array $b): int => strcmp((string) ($b['created_at'] ?? ''), (string) ($a['created_at'] ?? '')));
 
-        return array_slice($docs, 0, $limit);
+        return array_map(function (array $log): array {
+            $raw = (string) ($log['created_at'] ?? '');
+            $timeAgo = 'Baru saja';
+            if ($raw !== '') {
+                try {
+                    $timeAgo = Carbon::parse($raw)->diffForHumans();
+                } catch (\Throwable) {
+                    $timeAgo = 'Baru saja';
+                }
+            }
+            $log['time_ago'] = $timeAgo;
+
+            return $log;
+        }, array_slice($docs, 0, $limit));
+    }
+
+    private function sanitizeText(string $input): string
+    {
+        $cleaned = preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $input) ?? $input;
+
+        return trim($cleaned);
     }
 
     /**
@@ -1317,12 +1483,18 @@ class ErafoneRepository
             return [];
         }
 
-        $parsed = array_values(array_filter(array_map(
+        $parsed = array_values(array_unique(array_filter(array_map(
             fn (string $line): string => preg_replace('/\D+/', '', trim($line)) ?? '',
             preg_split('/[\r\n,;\s]+/', $rawImeis) ?: []
-        ), fn (string $digits): bool => strlen($digits) === 15));
+        ), fn (string $digits): bool => strlen($digits) === 15)));
 
         if (! empty($parsed)) {
+            if (count($parsed) > 450) {
+                throw ValidationException::withMessages([
+                    'imeis' => 'Maksimal 450 nomor IMEI dapat didaftarkan dalam satu transaksi batch.',
+                ]);
+            }
+
             return $parsed;
         }
 

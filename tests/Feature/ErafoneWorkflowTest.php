@@ -453,6 +453,7 @@ class ErafoneWorkflowTest extends TestCase
             'role' => 'Store Leader',
             'branch' => 'Grand Indonesia (JKT)',
             'status' => 'Aktif',
+            'password' => 'Rahasia#2026',
         ])->assertRedirect('/users')->assertSessionHas('success');
 
         $this->assertArrayHasKey('ERF-USR-009', $this->store['users']);

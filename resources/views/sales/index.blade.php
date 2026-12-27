@@ -6,7 +6,7 @@
 @section('page-subtitle', 'Catat transaksi penjualan toko, invoice pelanggan, nomor IMEI unit keluar, dan status pembayaran.')
 
 @section('mobile-header-action')
-  <button type="button" onclick="openSaleModal()" class="inline-flex items-center justify-center gap-gutter-xs bg-light-primary text-light-on-primary px-gutter-md py-gutter-xs rounded font-label text-label-sm">
+  <button type="button" data-open-sale-modal class="inline-flex items-center justify-center gap-gutter-xs bg-light-primary text-light-on-primary px-gutter-md py-gutter-xs rounded font-label text-label-sm">
     <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
     <span>Jual Unit</span>
   </button>
@@ -19,7 +19,7 @@
       <span>Rekap Penjualan</span>
     </a>
   @endif
-  <button type="button" onclick="openSaleModal()" class="shrink-0 inline-flex items-center justify-center gap-gutter-sm bg-light-primary text-light-on-primary hover:opacity-90 transition-opacity duration-state-change px-gutter-md py-gutter-sm rounded font-label text-label-lg">
+  <button type="button" data-open-sale-modal class="shrink-0 inline-flex items-center justify-center gap-gutter-sm bg-light-primary text-light-on-primary hover:opacity-90 transition-opacity duration-state-change px-gutter-md py-gutter-sm rounded font-label text-label-lg">
     <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
     <span>Catat Penjualan</span>
   </button>
@@ -195,7 +195,7 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
       <div class="flex flex-col gap-gutter-xs">
         <label for="sale-imei-input" class="w-fit font-label text-label-sm text-light-on-surface">Nomor IMEI (15 Digit)</label>
-        <input id="sale-imei-input" name="imei" type="text" autocomplete="off" minlength="15" maxlength="15" required value="{{ old('imei') }}" placeholder="358491029384712" class="rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-mono text-mono-sm px-gutter-md py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+        <input id="sale-imei-input" name="imei" type="text" inputmode="numeric" pattern="\d{15}" autocomplete="off" minlength="15" maxlength="15" required value="{{ old('imei') }}" placeholder="358491029384712" class="rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-mono text-mono-sm px-gutter-md py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary">
       </div>
       <div class="flex flex-col gap-gutter-xs">
         <label for="sale-method" class="w-fit font-label text-label-sm text-light-on-surface">Metode Pembayaran</label>
@@ -238,10 +238,11 @@
 @endsection
 
 @push('scripts')
-<script>
+<script nonce="{{ $cspNonce ?? '' }}">
   const orders = @json($sales);
   const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
   const basePenjualanUrl = @json(url('/penjualan'));
+  const el = window.erafoneEl;
 
   let activeMethod = 'Semua';
   let currentPage = 1;
@@ -259,8 +260,21 @@
     return status === 'Lunas' ? 'bg-success-container text-on-success-container' : 'bg-warning-container text-on-warning-container';
   }
   function formatRupiah(num) { return 'Rp ' + Number(num).toLocaleString('id-ID'); }
-  function escapeHtml(str) {
-    return String(str ?? '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+  function productWithQty(o) {
+    const qty = Number(o.qty || 1);
+    return `${o.product}${qty > 1 ? ` (${qty} unit)` : ''}`;
+  }
+  function buildLunasForm(code) {
+    const form = el('form', 'inline', null, {
+      method: 'POST',
+      action: `${basePenjualanUrl}/${encodeURIComponent(code)}/lunas`,
+    });
+    form.append(
+      el('input', '', null, { type: 'hidden', name: '_token', value: csrfToken }),
+      el('input', '', null, { type: 'hidden', name: '_method', value: 'PATCH' }),
+      el('button', 'px-gutter-sm py-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-sm hover:opacity-90', 'Lunaskan', { type: 'submit' })
+    );
+    return form;
   }
 
   function render() {
@@ -284,87 +298,114 @@
       onPageChange: (nextPage) => { currentPage = nextPage; render(); },
     });
     currentPage = safePage;
-    tbody.innerHTML = '';
-    mobileList.innerHTML = '';
+    tbody.replaceChildren();
+    mobileList.replaceChildren();
 
     filtered.slice(start, end).forEach(o => {
       const isWaiting = o.status === 'Menunggu';
-      const lunasAction = isWaiting
-        ? `<form method="POST" action="${basePenjualanUrl}/${encodeURIComponent(o.code)}/lunas" class="inline"><input type="hidden" name="_token" value="${csrfToken}"><input type="hidden" name="_method" value="PATCH"><button type="submit" class="px-gutter-sm py-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-sm hover:opacity-90">Lunaskan</button></form>`
-        : '';
+      const prodLabel = productWithQty(o);
 
-      const tr = document.createElement('tr');
-      tr.className = 'hover:bg-light-surface transition-colors duration-state-change';
-      tr.innerHTML = `
-        <td class="px-gutter-md py-gutter-md">
-          <div class="flex flex-col gap-gutter-xs">
-            <span class="font-mono text-mono-sm text-light-on-surface-variant">${escapeHtml(o.code)}</span>
-            <span class="font-label text-label-lg text-light-on-surface">${escapeHtml(o.customer)}</span>
-            <span class="lg:hidden font-body text-body-sm text-light-on-surface-variant">${escapeHtml(o.product)}${Number(o.qty || 1) > 1 ? ' (' + Number(o.qty) + ' unit)' : ''}</span>
-            <span class="lg:hidden font-mono text-mono-sm text-light-on-surface-variant">IMEI: ${escapeHtml(o.imei)}</span>
-          </div>
-        </td>
-        <td class="hidden lg:table-cell px-gutter-md py-gutter-md">
-          <div class="flex flex-col gap-gutter-xs">
-            <span class="font-body text-body-md text-light-on-surface">${escapeHtml(o.product)}${Number(o.qty || 1) > 1 ? ' (' + Number(o.qty) + ' unit)' : ''}</span>
-            <span class="font-mono text-mono-sm text-light-on-surface-variant">IMEI: ${escapeHtml(o.imei)}</span>
-          </div>
-        </td>
-        <td class="hidden lg:table-cell px-gutter-md py-gutter-md"><span class="font-body text-body-sm text-light-on-surface">${escapeHtml(o.cashier)}</span></td>
-        <td class="px-gutter-md py-gutter-md">
-          <div class="flex flex-col gap-gutter-xs">
-            <span class="font-label text-label-lg text-light-on-surface tabular-nums whitespace-nowrap">${formatRupiah(o.total)}</span>
-            <span class="hidden lg:inline font-body text-body-sm text-light-on-surface-variant">${escapeHtml(o.method)}</span>
-            <span class="lg:hidden font-body text-body-sm text-light-on-surface-variant">${escapeHtml(o.method)} • ${escapeHtml(o.cashier)}</span>
-          </div>
-        </td>
-        <td class="px-gutter-md py-gutter-md"><span class="font-label text-label-sm ${statusBadge(o.status)} px-gutter-sm py-gutter-xs rounded-full whitespace-nowrap">${escapeHtml(o.status)}</span></td>
-        <td class="px-gutter-md py-gutter-md text-right">
-          <div class="inline-flex items-center gap-gutter-xs">
-            ${lunasAction}
-            <button type="button" onclick="openDetail('${escapeHtml(o.code)}')" class="px-gutter-sm py-gutter-xs rounded border border-light-outline-strong text-light-on-surface font-label text-label-sm hover:bg-light-surface-variant">Detail</button>
-          </div>
-        </td>
-      `;
+      const tr = el('tr', 'hover:bg-light-surface transition-colors duration-state-change');
+
+      const tdInv = el('td', 'px-gutter-md py-gutter-md');
+      const invCol = el('div', 'flex flex-col gap-gutter-xs');
+      invCol.append(
+        el('span', 'font-mono text-mono-sm text-light-on-surface-variant', o.code),
+        el('span', 'font-label text-label-lg text-light-on-surface', o.customer),
+        el('span', 'lg:hidden font-body text-body-sm text-light-on-surface-variant', prodLabel),
+        el('span', 'lg:hidden font-mono text-mono-sm text-light-on-surface-variant', `IMEI: ${o.imei}`)
+      );
+      tdInv.appendChild(invCol);
+
+      const tdProd = el('td', 'hidden lg:table-cell px-gutter-md py-gutter-md');
+      const prodCol = el('div', 'flex flex-col gap-gutter-xs');
+      prodCol.append(
+        el('span', 'font-body text-body-md text-light-on-surface', prodLabel),
+        el('span', 'font-mono text-mono-sm text-light-on-surface-variant', `IMEI: ${o.imei}`)
+      );
+      tdProd.appendChild(prodCol);
+
+      const tdCashier = el('td', 'hidden lg:table-cell px-gutter-md py-gutter-md');
+      tdCashier.appendChild(el('span', 'font-body text-body-sm text-light-on-surface', o.cashier));
+
+      const tdPay = el('td', 'px-gutter-md py-gutter-md');
+      const payCol = el('div', 'flex flex-col gap-gutter-xs');
+      payCol.append(
+        el('span', 'font-label text-label-lg text-light-on-surface tabular-nums whitespace-nowrap', formatRupiah(o.total)),
+        el('span', 'hidden lg:inline font-body text-body-sm text-light-on-surface-variant', o.method),
+        el('span', 'lg:hidden font-body text-body-sm text-light-on-surface-variant', `${o.method} • ${o.cashier}`)
+      );
+      tdPay.appendChild(payCol);
+
+      const tdStatus = el('td', 'px-gutter-md py-gutter-md');
+      tdStatus.appendChild(el('span', `font-label text-label-sm ${statusBadge(o.status)} px-gutter-sm py-gutter-xs rounded-full whitespace-nowrap`, o.status));
+
+      const tdAction = el('td', 'px-gutter-md py-gutter-md text-right');
+      const actionWrap = el('div', 'inline-flex items-center gap-gutter-xs');
+      if (isWaiting) {
+        actionWrap.appendChild(buildLunasForm(o.code));
+      }
+      const detailBtn = el('button', 'px-gutter-sm py-gutter-xs rounded border border-light-outline-strong text-light-on-surface font-label text-label-sm hover:bg-light-surface-variant', 'Detail', { type: 'button' });
+      detailBtn.addEventListener('click', () => window.openDetail(o.code));
+      actionWrap.appendChild(detailBtn);
+      tdAction.appendChild(actionWrap);
+
+      tr.append(tdInv, tdProd, tdCashier, tdPay, tdStatus, tdAction);
       tbody.appendChild(tr);
 
-      const card = document.createElement('article');
-      card.className = 'bg-light-surface-card border border-light-outline rounded-md p-gutter-md flex flex-col gap-gutter-sm';
-      card.innerHTML = `
-        <header class="flex items-start justify-between gap-gutter-sm">
-          <div class="flex flex-col min-w-0">
-            <span class="font-mono text-mono-sm text-light-on-surface-variant">${escapeHtml(o.code)}</span>
-            <h3 class="font-title text-title-md text-light-on-surface truncate">${escapeHtml(o.customer)}</h3>
-          </div>
-          <span class="font-label text-label-sm ${statusBadge(o.status)} px-gutter-sm py-gutter-xs rounded-full shrink-0">${escapeHtml(o.status)}</span>
-        </header>
-        <div class="flex items-baseline justify-between gap-gutter-sm">
-          <span class="font-label text-label-lg text-light-on-surface truncate">${escapeHtml(o.product)}${Number(o.qty || 1) > 1 ? ' (' + Number(o.qty) + ' unit)' : ''}</span>
-          <span class="font-label text-label-lg text-light-on-surface tabular-nums shrink-0">${formatRupiah(o.total)}</span>
-        </div>
-        <div class="bg-light-surface rounded px-gutter-sm py-gutter-xs flex flex-col gap-gutter-xs">
-          <div class="flex items-center justify-between gap-gutter-sm">
-            <span class="font-body text-body-sm text-light-on-surface-variant">IMEI</span>
-            <span class="font-mono text-mono-sm text-light-on-surface tabular-nums">${escapeHtml(o.imei)}</span>
-          </div>
-          <div class="flex items-center justify-between gap-gutter-sm">
-            <span class="font-body text-body-sm text-light-on-surface-variant shrink-0">Kasir / Gerai</span>
-            <span class="font-body text-body-sm text-light-on-surface truncate">${escapeHtml(o.cashier)}</span>
-          </div>
-        </div>
-        <footer class="flex items-center justify-between gap-gutter-xs pt-gutter-xs border-t border-light-outline">
-          <span class="font-body text-body-sm text-light-on-surface-variant">${escapeHtml(o.method)}</span>
-          <div class="flex items-center gap-gutter-xs">
-            <button type="button" onclick="openDetail('${escapeHtml(o.code)}')" class="px-gutter-sm py-gutter-xs rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-label text-label-sm">Detail</button>
-            ${lunasAction}
-          </div>
-        </footer>
-      `;
+      const card = el('article', 'bg-light-surface-card border border-light-outline rounded-md p-gutter-md flex flex-col gap-gutter-sm');
+      const cardHeader = el('header', 'flex items-start justify-between gap-gutter-sm');
+      const cardTitleCol = el('div', 'flex flex-col min-w-0');
+      cardTitleCol.append(
+        el('span', 'font-mono text-mono-sm text-light-on-surface-variant', o.code),
+        el('h3', 'font-title text-title-md text-light-on-surface truncate', o.customer)
+      );
+      cardHeader.append(
+        cardTitleCol,
+        el('span', `font-label text-label-sm ${statusBadge(o.status)} px-gutter-sm py-gutter-xs rounded-full shrink-0`, o.status)
+      );
+
+      const cardPriceRow = el('div', 'flex items-baseline justify-between gap-gutter-sm');
+      cardPriceRow.append(
+        el('span', 'font-label text-label-lg text-light-on-surface truncate', prodLabel),
+        el('span', 'font-label text-label-lg text-light-on-surface tabular-nums shrink-0', formatRupiah(o.total))
+      );
+
+      const cardMeta = el('div', 'bg-light-surface rounded px-gutter-sm py-gutter-xs flex flex-col gap-gutter-xs');
+      const imeiRow = el('div', 'flex items-center justify-between gap-gutter-sm');
+      imeiRow.append(
+        el('span', 'font-body text-body-sm text-light-on-surface-variant', 'IMEI'),
+        el('span', 'font-mono text-mono-sm text-light-on-surface tabular-nums', o.imei)
+      );
+      const cashierRow = el('div', 'flex items-center justify-between gap-gutter-sm');
+      cashierRow.append(
+        el('span', 'font-body text-body-sm text-light-on-surface-variant shrink-0', 'Kasir / Gerai'),
+        el('span', 'font-body text-body-sm text-light-on-surface truncate', o.cashier)
+      );
+      cardMeta.append(imeiRow, cashierRow);
+
+      const cardFooter = el('footer', 'flex items-center justify-between gap-gutter-xs pt-gutter-xs border-t border-light-outline');
+      const cardBtns = el('div', 'flex items-center gap-gutter-xs');
+      const mDetailBtn = el('button', 'px-gutter-sm py-gutter-xs rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-label text-label-sm', 'Detail', { type: 'button' });
+      mDetailBtn.addEventListener('click', () => window.openDetail(o.code));
+      cardBtns.appendChild(mDetailBtn);
+      if (isWaiting) {
+        cardBtns.appendChild(buildLunasForm(o.code));
+      }
+      cardFooter.append(
+        el('span', 'font-body text-body-sm text-light-on-surface-variant', o.method),
+        cardBtns
+      );
+
+      card.append(cardHeader, cardPriceRow, cardMeta, cardFooter);
       mobileList.appendChild(card);
     });
   }
 
   window.openSaleModal = () => createModal.showModal();
+  document.querySelectorAll('[data-open-sale-modal]').forEach(btn => {
+    btn.addEventListener('click', () => window.openSaleModal());
+  });
   document.getElementById('btn-close-create').addEventListener('click', () => createModal.close());
   document.getElementById('btn-cancel-create').addEventListener('click', () => createModal.close());
 
@@ -380,16 +421,26 @@
     const o = orders.find(x => x.code === code);
     if (!o) return;
     document.getElementById('detail-code').textContent = o.code;
-    document.getElementById('detail-body').innerHTML = `
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
-        <div><span class="font-body text-body-sm text-light-on-surface-variant">Pelanggan</span><p class="font-label text-label-lg">${escapeHtml(o.customer)}</p></div>
-        <div><span class="font-body text-body-sm text-light-on-surface-variant">Status</span><p class="font-label text-label-lg">${escapeHtml(o.status)}</p></div>
-        <div><span class="font-body text-body-sm text-light-on-surface-variant">Produk</span><p class="font-label text-label-lg">${escapeHtml(o.product)}${Number(o.qty || 1) > 1 ? ' (' + Number(o.qty) + ' unit)' : ''}</p></div>
-        <div><span class="font-body text-body-sm text-light-on-surface-variant">Nomor IMEI</span><p class="font-mono text-mono-sm">${escapeHtml(o.imei)}</p></div>
-        <div><span class="font-body text-body-sm text-light-on-surface-variant">ERO / Cashier &amp; Gerai</span><p class="font-label text-label-lg">${escapeHtml(o.cashier)}</p></div>
-        <div><span class="font-body text-body-sm text-light-on-surface-variant">Total (${escapeHtml(o.method)})</span><p class="font-label text-label-lg tabular-nums">${formatRupiah(o.total)}</p></div>
-      </div>
-    `;
+    const detailBody = document.getElementById('detail-body');
+    const grid = el('div', 'grid grid-cols-1 sm:grid-cols-2 gap-gutter-md');
+    const fields = [
+      ['Pelanggan', o.customer, 'font-label text-label-lg'],
+      ['Status', o.status, 'font-label text-label-lg'],
+      ['Produk', productWithQty(o), 'font-label text-label-lg'],
+      ['Nomor IMEI', o.imei, 'font-mono text-mono-sm'],
+      ['ERO / Cashier & Gerai', o.cashier, 'font-label text-label-lg'],
+      [`Total (${o.method})`, formatRupiah(o.total), 'font-label text-label-lg tabular-nums'],
+    ];
+    fields.forEach(([label, val, cls]) => {
+      const cell = el('div');
+      cell.append(
+        el('span', 'font-body text-body-sm text-light-on-surface-variant', label),
+        el('p', cls, val)
+      );
+      grid.appendChild(cell);
+    });
+    detailBody.replaceChildren(grid);
+
     const form = document.getElementById('detail-lunas-form');
     const btnAdv = document.getElementById('btn-advance-status');
     if (o.status === 'Menunggu') {

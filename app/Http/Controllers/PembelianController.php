@@ -49,19 +49,31 @@ class PembelianController extends Controller
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:150'],
-            'sku' => ['required', 'string', 'max:40'],
+            'sku' => ['required', 'string', 'max:40', 'regex:/^[A-Za-z0-9][A-Za-z0-9_-]{2,39}$/'],
             'brand' => ['required', Rule::in(['Apple', 'Samsung', 'OPPO', 'Xiaomi', 'vivo'])],
             'supplier' => ['required', 'string', 'max:150'],
-            'buy_price' => ['required', 'numeric', 'min:100000'],
-            'sell_price' => ['nullable', 'numeric', 'min:100000'],
-            'stock' => ['required', 'integer', 'min:1'],
-            'imeis' => ['nullable', 'string'],
+            'buy_price' => ['required', 'numeric', 'min:100000', 'max:500000000'],
+            'sell_price' => ['nullable', 'numeric', 'min:100000', 'max:500000000'],
+            'stock' => ['required', 'integer', 'min:1', 'max:500'],
+            'imeis' => ['nullable', 'string', 'max:10000'],
             'imei_synced' => ['nullable'],
         ]);
 
         $data['imei_synced'] = $request->boolean('imei_synced');
 
-        $product = $this->repository->recordPurchase($data, $request->user());
+        try {
+            $product = $this->repository->recordPurchase($data, $request->user());
+        } catch (ValidationException $e) {
+            return redirect()->route('pembelian.index')
+                ->with('error', collect($e->errors())->flatten()->first())
+                ->withInput();
+        } catch (\Throwable $e) {
+            report($e);
+
+            return redirect()->route('pembelian.index')
+                ->with('error', 'Gagal mencatat pembelian stok. Silakan coba beberapa saat lagi.')
+                ->withInput();
+        }
 
         return redirect()->route('pembelian.index')
             ->with('success', "Pembelian {$product['name']} (+{$data['stock']} unit) berhasil dicatat ke Firestore.");
@@ -73,9 +85,9 @@ class PembelianController extends Controller
             'name' => ['required', 'string', 'max:150'],
             'brand' => ['required', Rule::in(['Apple', 'Samsung', 'OPPO', 'Xiaomi', 'vivo'])],
             'supplier' => ['required', 'string', 'max:150'],
-            'buy_price' => ['required', 'numeric', 'min:100000'],
-            'sell_price' => ['nullable', 'numeric', 'min:100000'],
-            'stock' => ['required', 'integer', 'min:0'],
+            'buy_price' => ['required', 'numeric', 'min:100000', 'max:500000000'],
+            'sell_price' => ['nullable', 'numeric', 'min:100000', 'max:500000000'],
+            'stock' => ['required', 'integer', 'min:0', 'max:100000'],
             'imei_synced' => ['nullable'],
         ]);
 
@@ -86,6 +98,11 @@ class PembelianController extends Controller
         } catch (ValidationException $e) {
             return redirect()->route('pembelian.index')
                 ->with('error', collect($e->errors())->flatten()->first());
+        } catch (\Throwable $e) {
+            report($e);
+
+            return redirect()->route('pembelian.index')
+                ->with('error', 'Gagal memperbarui batch pembelian. Silakan coba beberapa saat lagi.');
         }
 
         return redirect()->route('pembelian.index')
@@ -94,9 +111,19 @@ class PembelianController extends Controller
 
     public function destroy(Request $request, string $sku): RedirectResponse
     {
-        $this->repository->deleteProductBatch($sku, $request->user());
+        try {
+            $deletedSku = $this->repository->deleteProductBatch($sku, $request->user());
+        } catch (ValidationException $e) {
+            return redirect()->route('pembelian.index')
+                ->with('error', collect($e->errors())->flatten()->first());
+        } catch (\Throwable $e) {
+            report($e);
+
+            return redirect()->route('pembelian.index')
+                ->with('error', 'Gagal menghapus batch stok. Silakan coba beberapa saat lagi.');
+        }
 
         return redirect()->route('pembelian.index')
-            ->with('success', "Batch {$sku} berhasil dihapus dari daftar stok.");
+            ->with('success', "Batch {$deletedSku} berhasil dihapus dari daftar stok.");
     }
 }

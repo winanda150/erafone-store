@@ -65,8 +65,43 @@ class FirestoreClient
         return "https://firestore.googleapis.com/v1/{$dbPath}";
     }
 
+    public static function isValidCollection(string $collection): bool
+    {
+        return preg_match('/^[a-zA-Z_][a-zA-Z0-9_]{0,63}$/', $collection) === 1;
+    }
+
+    public static function isValidDocumentId(string $id): bool
+    {
+        if ($id === '' || $id === '.' || $id === '..' || strlen($id) > 128) {
+            return false;
+        }
+
+        if (preg_match('/^__.*__$/', $id) === 1) {
+            return false;
+        }
+
+        return preg_match('/^[A-Za-z0-9][A-Za-z0-9._@-]{0,127}$/', $id) === 1;
+    }
+
+    private function assertValidCollection(string $collection): void
+    {
+        if (! self::isValidCollection($collection)) {
+            throw new \InvalidArgumentException('Nama koleksi Firestore tidak valid.');
+        }
+    }
+
+    private function assertValidDocumentId(string $id): void
+    {
+        if (! self::isValidDocumentId($id)) {
+            throw new \InvalidArgumentException('ID dokumen Firestore tidak valid.');
+        }
+    }
+
     public function documentPath(string $collection, string $id): string
     {
+        $this->assertValidCollection($collection);
+        $this->assertValidDocumentId($id);
+
         return "projects/{$this->projectId}/databases/{$this->database}/documents/{$collection}/{$id}";
     }
 
@@ -79,6 +114,7 @@ class FirestoreClient
     {
         $missing = [];
         foreach ($collections as $collection) {
+            $this->assertValidCollection($collection);
             if (isset($this->collectionMemo[$collection])) {
                 continue;
             }
@@ -145,6 +181,8 @@ class FirestoreClient
      */
     public function listDocuments(string $collection, int $pageSize = 200): array
     {
+        $this->assertValidCollection($collection);
+
         if (isset($this->collectionMemo[$collection])) {
             return $this->collectionMemo[$collection];
         }
@@ -198,6 +236,11 @@ class FirestoreClient
      */
     public function getDocument(string $collection, string $id): ?array
     {
+        $this->assertValidCollection($collection);
+        if (! self::isValidDocumentId($id)) {
+            return null;
+        }
+
         $docKey = "{$collection}/{$id}";
         if (array_key_exists($docKey, $this->docMemo)) {
             return $this->docMemo[$docKey];
@@ -252,6 +295,9 @@ class FirestoreClient
      */
     public function setDocument(string $collection, string $id, array $data): array
     {
+        $this->assertValidCollection($collection);
+        $this->assertValidDocumentId($id);
+
         $url = $this->baseUrl() . "/documents/{$collection}/" . rawurlencode($id);
         $response = $this->http()->patch($url, [
             'fields' => $this->encodeFields($data),
@@ -275,8 +321,11 @@ class FirestoreClient
      */
     public function createDocument(string $collection, array $data, ?string $id = null): array
     {
+        $this->assertValidCollection($collection);
+
         $url = $this->baseUrl() . "/documents/{$collection}";
         if ($id !== null && $id !== '') {
+            $this->assertValidDocumentId($id);
             $url .= '?documentId=' . rawurlencode($id);
         }
 
@@ -307,6 +356,9 @@ class FirestoreClient
      */
     public function updateDocument(string $collection, string $id, array $fields): array
     {
+        $this->assertValidCollection($collection);
+        $this->assertValidDocumentId($id);
+
         $maskParams = collect(array_keys($fields))
             ->map(fn (string $field): string => 'updateMask.fieldPaths=' . rawurlencode($field))
             ->implode('&');
@@ -329,6 +381,9 @@ class FirestoreClient
 
     public function deleteDocument(string $collection, string $id): void
     {
+        $this->assertValidCollection($collection);
+        $this->assertValidDocumentId($id);
+
         $url = $this->baseUrl() . "/documents/{$collection}/" . rawurlencode($id);
         $response = $this->http()->delete($url);
 
@@ -451,6 +506,9 @@ class FirestoreClient
      */
     public function getDocumentInTransaction(string $collection, string $id, string $transactionId): ?array
     {
+        $this->assertValidCollection($collection);
+        $this->assertValidDocumentId($id);
+
         $response = $this->http()->get(
             $this->baseUrl() . "/documents/{$collection}/" . rawurlencode($id),
             ['transaction' => $transactionId]
@@ -677,7 +735,8 @@ class FirestoreClient
             );
 
             if ($response->failed() || ! $response->json('access_token')) {
-                throw new RuntimeException('Gagal memperoleh OAuth access token Firebase: ' . $response->body());
+                $errCode = (string) ($response->json('error') ?? 'oauth_error');
+                throw new RuntimeException("Gagal memperoleh OAuth access token Firebase (HTTP {$response->status()}: {$errCode}).");
             }
 
             return (string) $response->json('access_token');
@@ -872,6 +931,12 @@ class FirestoreClient
 
     private function throwApiError(string $context, int $status, string $body): never
     {
-        throw new RuntimeException("{$context} (HTTP {$status}): {$body}");
+        $decoded = json_decode($body, true);
+        $reason = is_array($decoded)
+            ? (string) ($decoded['error']['status'] ?? $decoded['error']['message'] ?? 'upstream_error')
+            : 'upstream_error';
+        $safeReason = substr(preg_replace('/[\r\n\t]+/', ' ', $reason) ?? 'upstream_error', 0, 180);
+
+        throw new RuntimeException("{$context} (HTTP {$status}: {$safeReason})");
     }
 }

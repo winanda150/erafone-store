@@ -7,4 +7,5 @@ return [
     'web_api_key' => env('FIREBASE_WEB_API_KEY'),
     'emulator_host' => env('FIRESTORE_EMULATOR_HOST'),
     'ca_bundle' => env('FIREBASE_CA_BUNDLE'),
+    'seed_admin_password' => env('ERAFONE_ADMIN_PASSWORD'),
 ];

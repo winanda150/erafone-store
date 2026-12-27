@@ -45,22 +45,49 @@ class LaporanController extends Controller
         $range = $request->input('range') === '7d' ? '7d' : '30d';
         $data = $this->repository->buildReportData($range);
 
-        $pdf = Pdf::loadView('pdf.laporan_erafone', $data)->setPaper('a4', 'landscape');
+        $pdf = $this->buildHardenedPdf('pdf.laporan_erafone', $data)
+            ->setPaper('a4', 'landscape');
 
-        return $pdf->download("laporan-erafone-{$range}.pdf");
+        return $pdf->download(
+            ExcelExportService::sanitizeFilename("laporan-erafone-{$range}.pdf", 'laporan-erafone.pdf')
+        );
     }
 
     public function exportSinglePdf(Request $request, string $code)
     {
+        $normalizedCode = strtoupper(trim($code));
+        if (preg_match('/^AUTO-[A-Z0-9]{2,6}-(7D|30D)$/', $normalizedCode) !== 1) {
+            abort(404, 'Kode dokumen laporan tidak valid.');
+        }
+
         $range = $request->input('range') === '7d' ? '7d' : '30d';
         $data = $this->repository->buildReportData($range);
 
-        $report = collect($data['reports'])->firstWhere('code', $code) ?? $data['reports'][0];
-        $pdf = Pdf::loadView('pdf.laporan_detail', [
+        $report = collect($data['reports'])->firstWhere('code', $normalizedCode);
+        if (! is_array($report)) {
+            abort(404, 'Dokumen laporan tidak ditemukan.');
+        }
+
+        $pdf = $this->buildHardenedPdf('pdf.laporan_detail', [
             'report' => $report,
             'generatedAt' => now()->format('d M Y H:i'),
         ])->setPaper('a4', 'portrait');
 
-        return $pdf->download("laporan-{$report['code']}.pdf");
+        return $pdf->download(
+            ExcelExportService::sanitizeFilename("laporan-{$report['code']}.pdf", 'laporan-detail.pdf')
+        );
+    }
+
+    /**
+     * @param  array<string, mixed>  $viewData
+     */
+    private function buildHardenedPdf(string $view, array $viewData): \Barryvdh\DomPDF\PDF
+    {
+        return Pdf::loadView($view, $viewData)->setOptions([
+            'isRemoteEnabled' => false,
+            'isPhpEnabled' => false,
+            'isJavascriptEnabled' => false,
+            'chroot' => public_path(),
+        ]);
     }
 }

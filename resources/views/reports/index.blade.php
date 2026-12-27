@@ -6,7 +6,7 @@
 @section('page-subtitle', 'Rekapitulasi otomatis dari data penjualan, pembelian, keuntungan, dan kerugian cabang Erafone.')
 
 @push('head')
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script nonce="{{ $cspNonce ?? '' }}" src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 @endpush
 
 @section('mobile-header-action')
@@ -270,11 +270,12 @@
 @endsection
 
 @push('scripts')
-<script>
+<script nonce="{{ $cspNonce ?? '' }}">
   const reports = @json($reports);
   const chartData = @json($chartData);
   const activeRange = @json($range);
   const singlePdfBase = @json(url('/laporan/pdf'));
+  const el = window.erafoneEl;
 
   let activeCat = 'Semua';
   let currentPage = 1;
@@ -295,9 +296,6 @@
     if (cat === 'Pembelian') return 'bg-erafone-yellow text-on-erafone-yellow';
     return 'bg-light-surface-variant text-light-on-surface-variant';
   }
-  function escapeHtml(str) {
-    return String(str ?? '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
-  }
 
   function openPreview(id) {
     const r = reports.find(x => x.id === id);
@@ -311,9 +309,23 @@
     document.getElementById('pv-branch').textContent = r.branch;
     document.getElementById('pv-period').textContent = r.period;
     document.getElementById('pv-amount').textContent = r.amount;
-    document.getElementById('pv-breakdown').innerHTML = r.breakdown.map(item => `<li>• ${escapeHtml(item)}</li>`).join('');
+
+    const breakdownList = document.getElementById('pv-breakdown');
+    const items = (Array.isArray(r.breakdown) ? r.breakdown : []).map(item => el('li', '', `• ${item}`));
+    breakdownList.replaceChildren(...items);
+
     document.getElementById('btn-download-preview-pdf').href = `${singlePdfBase}/${encodeURIComponent(r.code)}?range=${encodeURIComponent(activeRange)}`;
     previewModal.showModal();
+  }
+
+  function buildPdfButton(cls, id) {
+    const btn = el('button', cls, null, { type: 'button' });
+    btn.append(
+      el('span', 'material-symbols-outlined text-body-md text-light-primary', 'picture_as_pdf', { 'aria-hidden': 'true' }),
+      el('span', '', 'PDF')
+    );
+    btn.addEventListener('click', () => openPreview(id));
+    return btn;
   }
 
   function render() {
@@ -336,69 +348,78 @@
       onPageChange: (nextPage) => { currentPage = nextPage; render(); },
     });
     currentPage = safePage;
-    tbody.innerHTML = '';
-    mobileList.innerHTML = '';
+    tbody.replaceChildren();
+    mobileList.replaceChildren();
 
     filtered.slice(start, end).forEach(r => {
-      const tr = document.createElement('tr');
-      tr.className = 'hover:bg-light-surface transition-colors duration-state-change cursor-pointer';
-      tr.innerHTML = `
-        <td class="px-gutter-md py-gutter-md">
-          <div class="flex flex-col gap-gutter-xs">
-            <span class="font-mono text-mono-sm text-light-primary">${escapeHtml(r.code)}</span>
-            <span class="font-label text-label-lg text-light-on-surface">${escapeHtml(r.title)}</span>
-            <span class="lg:hidden font-body text-body-sm text-light-on-surface-variant">${escapeHtml(r.branch)}</span>
-          </div>
-        </td>
-        <td class="hidden lg:table-cell px-gutter-md py-gutter-md">
-          <div class="flex flex-col items-start gap-gutter-xs">
-            <span class="inline-block whitespace-nowrap font-label text-label-sm ${catBadge(r.category)} px-gutter-sm py-gutter-xs rounded-full">${escapeHtml(r.category)}</span>
-            <span class="font-body text-body-sm text-light-on-surface-variant">${escapeHtml(r.branch)}</span>
-          </div>
-        </td>
-        <td class="hidden lg:table-cell px-gutter-md py-gutter-md whitespace-nowrap"><span class="font-body text-body-md text-light-on-surface">${escapeHtml(r.period)}</span></td>
-        <td class="px-gutter-md py-gutter-md whitespace-nowrap">
-          <div class="flex flex-col gap-gutter-xs">
-            <span class="font-label text-label-lg lg:text-label-lg text-light-on-surface tabular-nums">${escapeHtml(r.amount)}</span>
-            <span class="lg:hidden font-body text-body-sm text-light-on-surface-variant">${escapeHtml(r.period)}</span>
-          </div>
-        </td>
-        <td class="px-gutter-md py-gutter-md"><span class="inline-block whitespace-nowrap font-label text-label-sm ${statusBadge(r.status)} px-gutter-sm py-gutter-xs rounded-full">${escapeHtml(r.status)}</span></td>
-        <td class="px-gutter-md py-gutter-md text-right">
-          <button type="button" onclick="openPreview(${r.id})" class="whitespace-nowrap inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-outline-strong text-light-on-surface font-label text-label-sm hover:bg-light-surface-variant">
-            <span class="material-symbols-outlined text-body-md text-light-primary" aria-hidden="true">picture_as_pdf</span>
-            <span>PDF</span>
-          </button>
-        </td>
-      `;
+      const tr = el('tr', 'hover:bg-light-surface transition-colors duration-state-change cursor-pointer');
+
+      const tdCode = el('td', 'px-gutter-md py-gutter-md');
+      const codeCol = el('div', 'flex flex-col gap-gutter-xs');
+      codeCol.append(
+        el('span', 'font-mono text-mono-sm text-light-primary', r.code),
+        el('span', 'font-label text-label-lg text-light-on-surface', r.title),
+        el('span', 'lg:hidden font-body text-body-sm text-light-on-surface-variant', r.branch)
+      );
+      tdCode.appendChild(codeCol);
+
+      const tdCat = el('td', 'hidden lg:table-cell px-gutter-md py-gutter-md');
+      const catCol = el('div', 'flex flex-col items-start gap-gutter-xs');
+      catCol.append(
+        el('span', `inline-block whitespace-nowrap font-label text-label-sm ${catBadge(r.category)} px-gutter-sm py-gutter-xs rounded-full`, r.category),
+        el('span', 'font-body text-body-sm text-light-on-surface-variant', r.branch)
+      );
+      tdCat.appendChild(catCol);
+
+      const tdPeriod = el('td', 'hidden lg:table-cell px-gutter-md py-gutter-md whitespace-nowrap');
+      tdPeriod.appendChild(el('span', 'font-body text-body-md text-light-on-surface', r.period));
+
+      const tdAmount = el('td', 'px-gutter-md py-gutter-md whitespace-nowrap');
+      const amtCol = el('div', 'flex flex-col gap-gutter-xs');
+      amtCol.append(
+        el('span', 'font-label text-label-lg lg:text-label-lg text-light-on-surface tabular-nums', r.amount),
+        el('span', 'lg:hidden font-body text-body-sm text-light-on-surface-variant', r.period)
+      );
+      tdAmount.appendChild(amtCol);
+
+      const tdStatus = el('td', 'px-gutter-md py-gutter-md');
+      tdStatus.appendChild(el('span', `inline-block whitespace-nowrap font-label text-label-sm ${statusBadge(r.status)} px-gutter-sm py-gutter-xs rounded-full`, r.status));
+
+      const tdAction = el('td', 'px-gutter-md py-gutter-md text-right');
+      tdAction.appendChild(buildPdfButton('whitespace-nowrap inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-outline-strong text-light-on-surface font-label text-label-sm hover:bg-light-surface-variant', r.id));
+
+      tr.append(tdCode, tdCat, tdPeriod, tdAmount, tdStatus, tdAction);
       tr.addEventListener('click', (e) => {
         if (e.target.closest('button')) return;
         openPreview(r.id);
       });
       tbody.appendChild(tr);
 
-      const card = document.createElement('article');
-      card.className = 'bg-light-surface-card border border-light-outline rounded-md p-gutter-md flex flex-col gap-gutter-sm cursor-pointer';
-      card.innerHTML = `
-        <header class="flex items-start justify-between gap-gutter-sm">
-          <div class="flex flex-col min-w-0">
-            <span class="font-mono text-mono-sm text-light-primary">${escapeHtml(r.code)}</span>
-            <h3 class="font-title text-title-md text-light-on-surface">${escapeHtml(r.title)}</h3>
-          </div>
-          <span class="font-label text-label-sm ${statusBadge(r.status)} px-gutter-sm py-gutter-xs rounded-full shrink-0">${escapeHtml(r.status)}</span>
-        </header>
-        <div class="flex flex-col gap-gutter-xs">
-          <span class="font-body text-body-sm text-light-on-surface-variant">${escapeHtml(r.category)} • ${escapeHtml(r.branch)}</span>
-          <span class="font-label text-label-lg text-light-on-surface tabular-nums">${escapeHtml(r.amount)}</span>
-        </div>
-        <footer class="flex items-center justify-between pt-gutter-xs border-t border-light-outline gap-gutter-sm">
-          <span class="font-body text-body-sm text-light-on-surface-variant truncate">${escapeHtml(r.period)}</span>
-          <button type="button" onclick="openPreview(${r.id})" class="whitespace-nowrap inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-label text-label-sm">
-            <span class="material-symbols-outlined text-body-md text-light-primary" aria-hidden="true">picture_as_pdf</span>
-            <span>PDF</span>
-          </button>
-        </footer>
-      `;
+      const card = el('article', 'bg-light-surface-card border border-light-outline rounded-md p-gutter-md flex flex-col gap-gutter-sm cursor-pointer');
+      const cardHeader = el('header', 'flex items-start justify-between gap-gutter-sm');
+      const cardTitleCol = el('div', 'flex flex-col min-w-0');
+      cardTitleCol.append(
+        el('span', 'font-mono text-mono-sm text-light-primary', r.code),
+        el('h3', 'font-title text-title-md text-light-on-surface', r.title)
+      );
+      cardHeader.append(
+        cardTitleCol,
+        el('span', `font-label text-label-sm ${statusBadge(r.status)} px-gutter-sm py-gutter-xs rounded-full shrink-0`, r.status)
+      );
+
+      const cardBody = el('div', 'flex flex-col gap-gutter-xs');
+      cardBody.append(
+        el('span', 'font-body text-body-sm text-light-on-surface-variant', `${r.category} • ${r.branch}`),
+        el('span', 'font-label text-label-lg text-light-on-surface tabular-nums', r.amount)
+      );
+
+      const cardFooter = el('footer', 'flex items-center justify-between pt-gutter-xs border-t border-light-outline gap-gutter-sm');
+      cardFooter.append(
+        el('span', 'font-body text-body-sm text-light-on-surface-variant truncate', r.period),
+        buildPdfButton('whitespace-nowrap inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-label text-label-sm', r.id)
+      );
+
+      card.append(cardHeader, cardBody, cardFooter);
       card.addEventListener('click', (e) => {
         if (e.target.closest('button')) return;
         openPreview(r.id);

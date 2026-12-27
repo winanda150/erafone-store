@@ -74,7 +74,7 @@ class FirebaseAuthService
      */
     public function createOrUpdateUser(string $email, ?string $password, string $displayName, bool $disabled = false): string
     {
-        $resolvedPassword = $password !== null && $password !== '' ? $password : 'erafone2026';
+        $resolvedPassword = $password !== null && $password !== '' ? $password : bin2hex(random_bytes(16));
 
         try {
             $created = $this->createUser($email, $resolvedPassword, $displayName, $disabled);
@@ -111,7 +111,7 @@ class FirebaseAuthService
 
         $created = $this->createUser(
             $email,
-            $password !== null && $password !== '' ? $password : 'erafone2026',
+            $password !== null && $password !== '' ? $password : bin2hex(random_bytes(16)),
             $displayName,
             $disabled
         );
@@ -137,7 +137,7 @@ class FirebaseAuthService
         );
 
         if ($response->failed()) {
-            throw new RuntimeException('Gagal membuat akun di Firebase Authentication: ' . $response->body());
+            throw new RuntimeException('Gagal membuat akun di Firebase Authentication: ' . $this->extractErrorCode($response->body()));
         }
 
         return (array) $response->json();
@@ -156,7 +156,7 @@ class FirebaseAuthService
         );
 
         if ($response->failed()) {
-            throw new RuntimeException('Gagal memperbarui akun di Firebase Authentication: ' . $response->body());
+            throw new RuntimeException('Gagal memperbarui akun di Firebase Authentication: ' . $this->extractErrorCode($response->body()));
         }
 
         return (array) $response->json();
@@ -175,8 +175,16 @@ class FirebaseAuthService
         );
 
         if ($response->failed() && ! str_contains($response->body(), 'USER_NOT_FOUND')) {
-            throw new RuntimeException('Gagal menghapus akun di Firebase Authentication: ' . $response->body());
+            throw new RuntimeException('Gagal menghapus akun di Firebase Authentication: ' . $this->extractErrorCode($response->body()));
         }
+    }
+
+    private function extractErrorCode(string $body): string
+    {
+        $decoded = json_decode($body, true);
+        $msg = is_array($decoded) ? (string) ($decoded['error']['message'] ?? 'AUTH_API_ERROR') : 'AUTH_API_ERROR';
+
+        return substr(preg_replace('/[^A-Za-z0-9_:-]/', '_', $msg) ?? 'AUTH_API_ERROR', 0, 80);
     }
 
     private function adminHttp(): PendingRequest

@@ -3,11 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Services\ErafoneRepository;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Throwable;
 
 class PenjualanController extends Controller
 {
@@ -66,17 +68,24 @@ class PenjualanController extends Controller
     {
         $data = $request->validate([
             'customer' => ['required', 'string', 'max:120'],
-            'imei' => ['required', 'string', 'size:15'],
-            'sku' => ['nullable', 'string', 'max:40'],
+            'imei' => ['required', 'string', 'regex:/^\d{15}$/'],
+            'sku' => ['nullable', 'string', 'max:40', 'regex:/^[A-Za-z0-9][A-Za-z0-9_-]{2,39}$/'],
             'method' => ['required', Rule::in(['Tunai / QRIS', 'Kartu Kredit', 'Cicilan 0%'])],
-            'total' => ['nullable', 'numeric', 'min:0'],
         ]);
 
         try {
             $sale = $this->repository->recordSale($data, $request->user());
+        } catch (AuthorizationException $e) {
+            throw $e;
         } catch (ValidationException $e) {
             return redirect()->route('penjualan.index')
                 ->with('error', collect($e->errors())->flatten()->first())
+                ->withInput();
+        } catch (Throwable $e) {
+            report($e);
+
+            return redirect()->route('penjualan.index')
+                ->with('error', 'Gagal mencatat transaksi penjualan. Silakan coba beberapa saat lagi.')
                 ->withInput();
         }
 
@@ -87,13 +96,20 @@ class PenjualanController extends Controller
     public function markPaid(Request $request, string $code): RedirectResponse
     {
         try {
-            $this->repository->markSalePaid($code, $request->user());
+            $updated = $this->repository->markSalePaid($code, $request->user());
+        } catch (AuthorizationException $e) {
+            throw $e;
         } catch (ValidationException $e) {
             return redirect()->route('penjualan.index')
                 ->with('error', collect($e->errors())->flatten()->first());
+        } catch (Throwable $e) {
+            report($e);
+
+            return redirect()->route('penjualan.index')
+                ->with('error', 'Gagal memperbarui status pembayaran invoice. Silakan coba lagi.');
         }
 
         return redirect()->route('penjualan.index')
-            ->with('success', "{$code} ditandai Lunas.");
+            ->with('success', "{$updated['code']} ditandai Lunas.");
     }
 }

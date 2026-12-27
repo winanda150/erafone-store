@@ -6,14 +6,14 @@
 @section('page-subtitle', 'Kelola akun pengelola internal Erafone, peran akses, penempatan cabang, dan status aktif.')
 
 @section('mobile-header-action')
-  <button type="button" onclick="openCreateUser()" class="inline-flex items-center justify-center gap-gutter-xs bg-light-primary text-light-on-primary px-gutter-md py-gutter-xs rounded font-label text-label-sm">
+  <button type="button" data-open-create-user class="inline-flex items-center justify-center gap-gutter-xs bg-light-primary text-light-on-primary px-gutter-md py-gutter-xs rounded font-label text-label-sm">
     <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
     <span>Tambah</span>
   </button>
 @endsection
 
 @section('mobile-title-action')
-  <button type="button" onclick="openCreateUser()" class="inline-flex items-center justify-center gap-gutter-xs bg-light-primary text-light-on-primary px-gutter-sm py-gutter-xs rounded font-label text-label-sm">
+  <button type="button" data-open-create-user class="inline-flex items-center justify-center gap-gutter-xs bg-light-primary text-light-on-primary px-gutter-sm py-gutter-xs rounded font-label text-label-sm">
     <span class="material-symbols-outlined text-body-md" aria-hidden="true">person_add</span>
     <span>User</span>
   </button>
@@ -31,7 +31,7 @@
     <span class="material-symbols-outlined text-title-md text-success" aria-hidden="true">table_view</span>
     <span>Export Excel</span>
   </a>
-  <button id="btn-new-user-top" type="button" onclick="openCreateUser()" class="shrink-0 inline-flex items-center justify-center gap-gutter-sm bg-light-primary text-light-on-primary hover:opacity-90 transition-opacity duration-state-change px-gutter-md py-gutter-sm rounded font-label text-label-lg">
+  <button id="btn-new-user-top" type="button" data-open-create-user class="shrink-0 inline-flex items-center justify-center gap-gutter-sm bg-light-primary text-light-on-primary hover:opacity-90 transition-opacity duration-state-change px-gutter-md py-gutter-sm rounded font-label text-label-lg">
     <span class="material-symbols-outlined text-title-md" aria-hidden="true">person_add</span>
     <span>Tambah User</span>
   </button>
@@ -113,7 +113,7 @@
         <option value="Nonaktif">Nonaktif</option>
       </select>
 
-      <button type="button" onclick="openCreateUser()" class="hidden md:inline-flex lg:hidden shrink-0 items-center justify-center gap-gutter-xs bg-light-primary text-light-on-primary hover:opacity-90 px-gutter-md py-gutter-xs rounded font-label text-label-sm whitespace-nowrap">
+      <button type="button" data-open-create-user class="hidden md:inline-flex lg:hidden shrink-0 items-center justify-center gap-gutter-xs bg-light-primary text-light-on-primary hover:opacity-90 px-gutter-md py-gutter-xs rounded font-label text-label-sm whitespace-nowrap">
         <span class="material-symbols-outlined text-title-md" aria-hidden="true">person_add</span>
         <span>Tambah User</span>
       </button>
@@ -211,7 +211,7 @@
       </div>
       <div class="flex flex-col gap-gutter-xs">
         <label id="f-password-label" for="f-password" class="w-fit font-label text-label-sm text-light-on-surface">Kata Sandi</label>
-        <input id="f-password" name="password" type="password" autocomplete="new-password" required minlength="6" placeholder="Min. 6 karakter" class="rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-body text-body-md px-gutter-md py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+        <input id="f-password" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="128" placeholder="Min. 8 karakter" class="rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-body text-body-md px-gutter-md py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary">
       </div>
     </div>
 
@@ -241,11 +241,12 @@
 @endsection
 
 @push('scripts')
-<script>
+<script nonce="{{ $cspNonce ?? '' }}">
   const users = @json($users);
   const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
   const storeUrl = @json(route('users.store'));
   const baseUserUrl = @json(url('/users'));
+  const el = window.erafoneEl;
 
   let activeRole = 'Semua';
   let currentPage = 1;
@@ -269,8 +270,17 @@
     return 'bg-light-surface-variant text-light-on-surface-variant';
   }
 
-  function escapeHtml(str) {
-    return String(str ?? '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+  function buildToggleForm(u, btnClass) {
+    const form = el('form', 'inline', null, {
+      method: 'POST',
+      action: `${baseUserUrl}/${encodeURIComponent(u.nip)}/toggle`,
+    });
+    form.append(
+      el('input', '', null, { type: 'hidden', name: '_token', value: csrfToken }),
+      el('input', '', null, { type: 'hidden', name: '_method', value: 'PATCH' }),
+      el('button', btnClass, u.status === 'Aktif' ? 'Nonaktifkan' : 'Aktifkan', { type: 'submit' })
+    );
+    return form;
   }
 
   function render() {
@@ -293,69 +303,107 @@
       onPageChange: (nextPage) => { currentPage = nextPage; render(); },
     });
     currentPage = safePage;
-    tbody.innerHTML = '';
-    mobileList.innerHTML = '';
+    tbody.replaceChildren();
+    mobileList.replaceChildren();
 
     filtered.slice(start, end).forEach(u => {
-      const tr = document.createElement('tr');
-      tr.className = 'hover:bg-light-surface transition-colors duration-state-change';
-      tr.innerHTML = `
-        <td class="px-gutter-md py-gutter-md">
-          <div class="flex flex-col gap-gutter-xs">
-            <span class="font-mono text-mono-sm text-light-on-surface-variant">${escapeHtml(u.nip)}</span>
-            <span class="font-label text-label-lg text-light-on-surface">${escapeHtml(u.name)}</span>
-            <span class="font-body text-body-sm text-light-on-surface-variant">${escapeHtml(u.email)}</span>
-          </div>
-        </td>
-        <td class="px-gutter-md py-gutter-md">
-          <div class="flex flex-col items-start gap-gutter-xs">
-            <span class="inline-block whitespace-nowrap font-label text-label-sm ${roleBadge(u.role)} px-gutter-sm py-gutter-xs rounded-full">${escapeHtml(u.role)}</span>
-            <span class="lg:hidden font-body text-body-sm text-light-on-surface-variant">${escapeHtml(u.branch)}</span>
-          </div>
-        </td>
-        <td class="hidden lg:table-cell px-gutter-md py-gutter-md"><span class="font-body text-body-md text-light-on-surface">${escapeHtml(u.branch)}</span></td>
-        <td class="hidden lg:table-cell px-gutter-md py-gutter-md whitespace-nowrap"><span class="font-body text-body-sm text-light-on-surface-variant">${escapeHtml(u.lastLogin)}</span></td>
-        <td class="px-gutter-md py-gutter-md"><span class="inline-block whitespace-nowrap font-label text-label-sm ${statusBadge(u.status)} px-gutter-sm py-gutter-xs rounded-full">${escapeHtml(u.status)}</span></td>
-        <td class="px-gutter-md py-gutter-md text-right">
-          <div class="inline-flex items-center gap-gutter-xs">
-            <form method="POST" action="${baseUserUrl}/${encodeURIComponent(u.nip)}/toggle" class="inline">
-              <input type="hidden" name="_token" value="${csrfToken}">
-              <input type="hidden" name="_method" value="PATCH">
-              <button type="submit" class="whitespace-nowrap px-gutter-sm py-gutter-xs rounded border border-light-outline-strong text-light-on-surface font-label text-label-sm hover:bg-light-surface-variant">${u.status === 'Aktif' ? 'Nonaktifkan' : 'Aktifkan'}</button>
-            </form>
-            <button type="button" onclick="editUser('${escapeHtml(u.nip)}')" aria-label="Edit ${escapeHtml(u.nip)}" class="p-gutter-xs rounded text-light-on-surface-variant hover:bg-light-surface-variant"><span class="material-symbols-outlined text-title-md">edit</span></button>
-            <button type="button" onclick="askDelete('${escapeHtml(u.nip)}')" aria-label="Hapus ${escapeHtml(u.nip)}" class="p-gutter-xs rounded text-error hover:bg-error-container"><span class="material-symbols-outlined text-title-md">delete</span></button>
-          </div>
-        </td>
-      `;
+      const tr = el('tr', 'hover:bg-light-surface transition-colors duration-state-change');
+
+      const tdUser = el('td', 'px-gutter-md py-gutter-md');
+      const userCol = el('div', 'flex flex-col gap-gutter-xs');
+      userCol.append(
+        el('span', 'font-mono text-mono-sm text-light-on-surface-variant', u.nip),
+        el('span', 'font-label text-label-lg text-light-on-surface', u.name),
+        el('span', 'font-body text-body-sm text-light-on-surface-variant', u.email)
+      );
+      tdUser.appendChild(userCol);
+
+      const tdRole = el('td', 'px-gutter-md py-gutter-md');
+      const roleCol = el('div', 'flex flex-col items-start gap-gutter-xs');
+      roleCol.append(
+        el('span', `inline-block whitespace-nowrap font-label text-label-sm ${roleBadge(u.role)} px-gutter-sm py-gutter-xs rounded-full`, u.role),
+        el('span', 'lg:hidden font-body text-body-sm text-light-on-surface-variant', u.branch)
+      );
+      tdRole.appendChild(roleCol);
+
+      const tdBranch = el('td', 'hidden lg:table-cell px-gutter-md py-gutter-md');
+      tdBranch.appendChild(el('span', 'font-body text-body-md text-light-on-surface', u.branch));
+
+      const tdLogin = el('td', 'hidden lg:table-cell px-gutter-md py-gutter-md whitespace-nowrap');
+      tdLogin.appendChild(el('span', 'font-body text-body-sm text-light-on-surface-variant', u.lastLogin));
+
+      const tdStatus = el('td', 'px-gutter-md py-gutter-md');
+      tdStatus.appendChild(el('span', `inline-block whitespace-nowrap font-label text-label-sm ${statusBadge(u.status)} px-gutter-sm py-gutter-xs rounded-full`, u.status));
+
+      const tdActions = el('td', 'px-gutter-md py-gutter-md text-right');
+      const actionWrap = el('div', 'inline-flex items-center gap-gutter-xs');
+      const editBtn = el('button', 'p-gutter-xs rounded text-light-on-surface-variant hover:bg-light-surface-variant', null, {
+        type: 'button',
+        'aria-label': `Edit ${u.nip}`,
+      });
+      editBtn.appendChild(el('span', 'material-symbols-outlined text-title-md', 'edit'));
+      editBtn.addEventListener('click', () => window.editUser(u.nip));
+
+      const delBtn = el('button', 'p-gutter-xs rounded text-error hover:bg-error-container', null, {
+        type: 'button',
+        'aria-label': `Hapus ${u.nip}`,
+      });
+      delBtn.appendChild(el('span', 'material-symbols-outlined text-title-md', 'delete'));
+      delBtn.addEventListener('click', () => window.askDelete(u.nip));
+
+      actionWrap.append(
+        buildToggleForm(u, 'whitespace-nowrap px-gutter-sm py-gutter-xs rounded border border-light-outline-strong text-light-on-surface font-label text-label-sm hover:bg-light-surface-variant'),
+        editBtn,
+        delBtn
+      );
+      tdActions.appendChild(actionWrap);
+
+      tr.append(tdUser, tdRole, tdBranch, tdLogin, tdStatus, tdActions);
       tbody.appendChild(tr);
 
-      const card = document.createElement('article');
-      card.className = 'bg-light-surface-card border border-light-outline rounded-md p-gutter-md flex flex-col gap-gutter-sm';
-      card.innerHTML = `
-        <header class="flex items-start justify-between gap-gutter-sm">
-          <div class="flex flex-col min-w-0">
-            <span class="font-mono text-mono-sm text-light-on-surface-variant truncate">${escapeHtml(u.nip)} • ${escapeHtml(u.role)}</span>
-            <h3 class="font-title text-title-md text-light-on-surface truncate">${escapeHtml(u.name)}</h3>
-            <span class="font-body text-body-sm text-light-on-surface-variant truncate">${escapeHtml(u.branch)}</span>
-          </div>
-          <span class="font-label text-label-sm ${statusBadge(u.status)} px-gutter-sm py-gutter-xs rounded-full shrink-0">${escapeHtml(u.status)}</span>
-        </header>
-        <footer class="flex items-center justify-between gap-gutter-xs pt-gutter-xs border-t border-light-outline">
-          <div class="flex items-center gap-gutter-xs">
-            <button type="button" onclick="editUser('${escapeHtml(u.nip)}')" aria-label="Edit ${escapeHtml(u.nip)}" class="p-gutter-xs rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface-variant hover:text-light-on-surface"><span class="material-symbols-outlined text-body-md">edit</span></button>
-            <button type="button" onclick="askDelete('${escapeHtml(u.nip)}')" aria-label="Hapus ${escapeHtml(u.nip)}" class="p-gutter-xs rounded bg-error-container text-on-error-container"><span class="material-symbols-outlined text-body-md">delete</span></button>
-          </div>
-          <form method="POST" action="${baseUserUrl}/${encodeURIComponent(u.nip)}/toggle" class="inline">
-            <input type="hidden" name="_token" value="${csrfToken}">
-            <input type="hidden" name="_method" value="PATCH">
-            <button type="submit" class="px-gutter-sm py-gutter-xs rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-label text-label-sm">${u.status === 'Aktif' ? 'Nonaktifkan' : 'Aktifkan'}</button>
-          </form>
-        </footer>
-      `;
+      const card = el('article', 'bg-light-surface-card border border-light-outline rounded-md p-gutter-md flex flex-col gap-gutter-sm');
+      const cardHeader = el('header', 'flex items-start justify-between gap-gutter-sm');
+      const cardInfo = el('div', 'flex flex-col min-w-0');
+      cardInfo.append(
+        el('span', 'font-mono text-mono-sm text-light-on-surface-variant truncate', `${u.nip} • ${u.role}`),
+        el('h3', 'font-title text-title-md text-light-on-surface truncate', u.name),
+        el('span', 'font-body text-body-sm text-light-on-surface-variant truncate', u.branch)
+      );
+      cardHeader.append(
+        cardInfo,
+        el('span', `font-label text-label-sm ${statusBadge(u.status)} px-gutter-sm py-gutter-xs rounded-full shrink-0`, u.status)
+      );
+
+      const cardFooter = el('footer', 'flex items-center justify-between gap-gutter-xs pt-gutter-xs border-t border-light-outline');
+      const cardBtns = el('div', 'flex items-center gap-gutter-xs');
+      const mEditBtn = el('button', 'p-gutter-xs rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface-variant hover:text-light-on-surface', null, {
+        type: 'button',
+        'aria-label': `Edit ${u.nip}`,
+      });
+      mEditBtn.appendChild(el('span', 'material-symbols-outlined text-body-md', 'edit'));
+      mEditBtn.addEventListener('click', () => window.editUser(u.nip));
+
+      const mDelBtn = el('button', 'p-gutter-xs rounded bg-error-container text-on-error-container', null, {
+        type: 'button',
+        'aria-label': `Hapus ${u.nip}`,
+      });
+      mDelBtn.appendChild(el('span', 'material-symbols-outlined text-body-md', 'delete'));
+      mDelBtn.addEventListener('click', () => window.askDelete(u.nip));
+
+      cardBtns.append(mEditBtn, mDelBtn);
+      cardFooter.append(
+        cardBtns,
+        buildToggleForm(u, 'px-gutter-sm py-gutter-xs rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-label text-label-sm')
+      );
+
+      card.append(cardHeader, cardFooter);
       mobileList.appendChild(card);
     });
   }
+
+  document.querySelectorAll('[data-open-create-user]').forEach(btn => {
+    btn.addEventListener('click', () => window.openCreateUser());
+  });
 
   window.openCreateUser = () => {
     document.getElementById('user-modal-title').textContent = 'Tambah User Pengelola';

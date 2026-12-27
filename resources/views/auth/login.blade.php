@@ -58,7 +58,7 @@
           <div role="alert" class="bg-warning-container text-on-warning-container border border-warning/20 rounded-md px-gutter-md py-gutter-sm flex items-start gap-gutter-sm">
             <span class="material-symbols-outlined text-title-md shrink-0 mt-0.5" aria-hidden="true">warning</span>
             <div class="font-body text-body-sm">
-              <strong>Firestore belum terhubung:</strong> Letakkan Service Account JSON Firebase untuk project <code>{{ $firebaseProjectId }}</code> di <code>storage/app/firebase-credentials.json</code> (atau atur <code>FIREBASE_CREDENTIALS</code> di <code>.env</code>), lalu jalankan <code>php artisan erafone:seed</code>.
+              <strong>Lingkungan lokal belum terkonfigurasi:</strong> Atur kredensial Service Account Firebase pada konfigurasi lokal sebelum menjalankan seed data awal.
             </div>
           </div>
         @endif
@@ -124,7 +124,7 @@
     </footer>
   </main>
 
-  <script>
+  <script nonce="{{ $cspNonce ?? '' }}">
     const pwdInput = document.getElementById('login-password');
     const toggleBtn = document.getElementById('toggle-password');
     const toggleIcon = document.getElementById('toggle-icon');

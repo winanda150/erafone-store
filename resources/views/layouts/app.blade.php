@@ -137,7 +137,7 @@
             <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">error</span>
             <span class="font-body text-body-md">{{ session('error') }}</span>
           </div>
-          <button type="button" onclick="this.parentElement.remove()" aria-label="Tutup pesan" class="p-gutter-xs rounded hover:bg-black/5">
+          <button type="button" data-dismiss-alert aria-label="Tutup pesan" class="p-gutter-xs rounded hover:bg-black/5">
             <span class="material-symbols-outlined text-body-md">close</span>
           </button>
         </div>
@@ -213,7 +213,23 @@
   <span id="toast-message" class="font-label text-label-lg">{{ session('success', '') }}</span>
 </div>
 
-<script>
+<script nonce="{{ $cspNonce ?? '' }}">
+  window.erafoneEl = function (tag, className = '', text = null, attrs = {}) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== null && text !== undefined) node.textContent = String(text);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v !== null && v !== undefined && v !== false) {
+        node.setAttribute(k, v === true ? '' : String(v));
+      }
+    }
+    return node;
+  };
+
+  document.querySelectorAll('[data-dismiss-alert]').forEach((btn) => {
+    btn.addEventListener('click', () => btn.closest('[role="alert"]')?.remove());
+  });
+
   const navDrawer = document.getElementById('nav-drawer');
   const desktopMq = window.matchMedia('(min-width: 1024px)');
   const closeDrawerOnDesktop = () => {
@@ -260,7 +276,7 @@
     }
 
     if (!container) return { safePage, start, end };
-    container.innerHTML = '';
+    container.replaceChildren();
 
     const makeBtn = (label, targetPage, { active = false, disabled = false, icon = null, ariaLabel = null } = {}) => {
       const btn = document.createElement('button');
@@ -279,7 +295,7 @@
       }
 
       if (icon) {
-        btn.innerHTML = `<span class="material-symbols-outlined text-body-md" aria-hidden="true">${icon}</span>`;
+        btn.appendChild(window.erafoneEl('span', 'material-symbols-outlined text-body-md', icon, { 'aria-hidden': 'true' }));
       } else {
         btn.textContent = String(label);
       }

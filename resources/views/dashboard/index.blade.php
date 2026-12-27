@@ -6,7 +6,7 @@
 @section('page-subtitle', 'Ringkasan transaksi penjualan, pembelian stok distributor, dan aktivitas user hari ini.')
 
 @push('head')
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script nonce="{{ $cspNonce ?? '' }}" src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 @endpush
 
 @section('mobile-header-action')
@@ -257,7 +257,7 @@
                             <span class="font-label text-label-sm tabular-nums">{{ $brand['pct'] }}%</span>
                         </div>
                         <div class="w-full h-2 sm:h-2.5 rounded-full bg-light-surface-variant overflow-hidden">
-                            <div class="h-full {{ $brand['color'] }} rounded-full" style="width: {{ $brand['pct'] }}%">
+                            <div class="h-full {{ $brand['color'] }} rounded-full" style="width: {{ min(100, max(0, (int) $brand['pct'])) }}%">
                             </div>
                         </div>
                     </div>
@@ -285,7 +285,7 @@
                         <div class="flex items-center justify-between gap-gutter-sm">
                             <span class="font-label text-label-lg text-light-on-surface truncate">{{ $log['title'] ?? 'Aktivitas' }}</span>
                             <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums shrink-0">
-                                {{ !empty($log['created_at']) ? \Carbon\Carbon::parse($log['created_at'])->diffForHumans() : 'Baru saja' }}
+                                {{ $log['time_ago'] ?? 'Baru saja' }}
                             </span>
                         </div>
                         <span class="font-body text-body-sm text-light-on-surface-variant">{{ $log['description'] ?? '' }}</span>
@@ -304,7 +304,7 @@
 @endsection
 
 @push('scripts')
-    <script>
+    <script nonce="{{ $cspNonce ?? '' }}">
         const chartData = @json($chartData);
         const ctx = document.getElementById('sales-chart').getContext('2d');
         const salesChart = new Chart(ctx, {

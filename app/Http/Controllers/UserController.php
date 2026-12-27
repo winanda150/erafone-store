@@ -50,13 +50,13 @@ class UserController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'nip' => ['required', 'string', 'max:32'],
+            'nip' => ['required', 'string', 'max:32', 'regex:/^[A-Za-z0-9][A-Za-z0-9_-]{2,31}$/'],
             'name' => ['required', 'string', 'max:120'],
-            'email' => ['required', 'email', 'max:150'],
+            'email' => ['required', 'string', 'email', 'max:150'],
             'role' => ['required', Rule::in(User::ROLES)],
             'branch' => ['required', 'string', 'max:150'],
             'status' => ['required', Rule::in(['Aktif', 'Nonaktif'])],
-            'password' => ['nullable', 'string', 'min:6'],
+            'password' => ['required', 'string', 'min:8', 'max:128'],
         ]);
 
         try {
@@ -64,12 +64,12 @@ class UserController extends Controller
         } catch (ValidationException $e) {
             return redirect()->route('users.index')
                 ->withErrors($e->errors())
-                ->withInput();
+                ->withInput($request->except('password'));
         } catch (Throwable $e) {
             report($e);
             return redirect()->route('users.index')
-                ->with('error', 'Gagal terhubung ke Firebase saat membuat user. Silakan coba lagi.')
-                ->withInput();
+                ->with('error', 'Gagal terhubung ke layanan penyimpanan saat membuat user. Silakan coba lagi.')
+                ->withInput($request->except('password'));
         }
 
         return redirect()->route('users.index')
@@ -80,11 +80,11 @@ class UserController extends Controller
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
-            'email' => ['required', 'email', 'max:150'],
+            'email' => ['required', 'string', 'email', 'max:150'],
             'role' => ['required', Rule::in(User::ROLES)],
             'branch' => ['required', 'string', 'max:150'],
             'status' => ['required', Rule::in(['Aktif', 'Nonaktif'])],
-            'password' => ['nullable', 'string', 'min:6'],
+            'password' => ['nullable', 'string', 'min:8', 'max:128'],
         ]);
 
         try {
@@ -92,12 +92,12 @@ class UserController extends Controller
         } catch (ValidationException $e) {
             return redirect()->route('users.index')
                 ->withErrors($e->errors())
-                ->withInput();
+                ->withInput($request->except('password'));
         } catch (Throwable $e) {
             report($e);
             return redirect()->route('users.index')
-                ->with('error', 'Gagal terhubung ke Firebase saat memperbarui user. Silakan coba lagi.')
-                ->withInput();
+                ->with('error', 'Gagal terhubung ke layanan penyimpanan saat memperbarui user. Silakan coba lagi.')
+                ->withInput($request->except('password'));
         }
 
         return redirect()->route('users.index')
@@ -114,7 +114,7 @@ class UserController extends Controller
         } catch (Throwable $e) {
             report($e);
             return redirect()->route('users.index')
-                ->with('error', 'Gagal terhubung ke Firebase saat mengubah status user.');
+                ->with('error', 'Gagal terhubung ke layanan penyimpanan saat mengubah status user.');
         }
 
         return redirect()->route('users.index')
@@ -124,18 +124,18 @@ class UserController extends Controller
     public function destroy(Request $request, string $nip): RedirectResponse
     {
         try {
-            $this->repository->deleteUser($nip, $request->user());
+            $deleted = $this->repository->deleteUser($nip, $request->user());
         } catch (ValidationException $e) {
             return redirect()->route('users.index')
                 ->with('error', collect($e->errors())->flatten()->first());
         } catch (Throwable $e) {
             report($e);
             return redirect()->route('users.index')
-                ->with('error', 'Gagal terhubung ke Firebase saat menghapus user.');
+                ->with('error', 'Gagal terhubung ke layanan penyimpanan saat menghapus user.');
         }
 
         return redirect()->route('users.index')
-            ->with('success', "User {$nip} berhasil dihapus.");
+            ->with('success', "User {$deleted->nip} berhasil dihapus.");
     }
 
     public function exportExcel()

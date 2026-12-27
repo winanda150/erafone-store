@@ -6,14 +6,14 @@
 @section('page-subtitle', 'Kelola pengadaan unit HP dari distributor resmi, harga beli, dan stok nasional.')
 
 @section('mobile-header-action')
-  <button type="button" onclick="openCreatePurchase()" class="inline-flex items-center justify-center gap-gutter-xs bg-light-primary text-light-on-primary px-gutter-md py-gutter-xs rounded font-label text-label-sm">
+  <button type="button" data-open-create-purchase class="inline-flex items-center justify-center gap-gutter-xs bg-light-primary text-light-on-primary px-gutter-md py-gutter-xs rounded font-label text-label-sm">
     <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
     <span>Tambah</span>
   </button>
 @endsection
 
 @section('header-actions')
-  <button id="btn-open-create" type="button" onclick="openCreatePurchase()" class="shrink-0 inline-flex items-center justify-center gap-gutter-sm bg-light-primary text-light-on-primary hover:opacity-90 transition-opacity duration-state-change px-gutter-md py-gutter-sm rounded font-label text-label-lg">
+  <button id="btn-open-create" type="button" data-open-create-purchase class="shrink-0 inline-flex items-center justify-center gap-gutter-sm bg-light-primary text-light-on-primary hover:opacity-90 transition-opacity duration-state-change px-gutter-md py-gutter-sm rounded font-label text-label-lg">
     <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
     <span>Input Pembelian</span>
   </button>
@@ -261,10 +261,11 @@
 @endsection
 
 @push('scripts')
-<script>
+<script nonce="{{ $cspNonce ?? '' }}">
   const products = @json($products);
   const storeUrl = @json(route('pembelian.store'));
   const basePembelianUrl = @json(url('/pembelian'));
+  const el = window.erafoneEl;
 
   let activeBrand = 'Semua';
   let currentPage = 1;
@@ -286,9 +287,6 @@
   }
 
   function formatRupiah(num) { return 'Rp ' + Number(num).toLocaleString('id-ID'); }
-  function escapeHtml(str) {
-    return String(str ?? '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
-  }
 
   function render() {
     const q = searchInput.value.trim().toLowerCase();
@@ -313,84 +311,123 @@
       onPageChange: (nextPage) => { currentPage = nextPage; render(); },
     });
     currentPage = safePage;
-    tbody.innerHTML = '';
-    mobileList.innerHTML = '';
+    tbody.replaceChildren();
+    mobileList.replaceChildren();
     emptyState.hidden = filtered.length > 0;
 
     filtered.slice(start, end).forEach(p => {
       const status = getStatus(Number(p.stock || 0));
-      const tr = document.createElement('tr');
-      tr.className = 'hover:bg-light-surface transition-colors duration-state-change';
-      tr.innerHTML = `
-        <td class="px-gutter-md py-gutter-md">
-          <div class="flex flex-col gap-gutter-xs">
-            <span class="font-label text-label-lg text-light-on-surface">${escapeHtml(p.name)}</span>
-            <span class="hidden lg:inline font-mono text-mono-sm text-light-on-surface-variant">${escapeHtml(p.sku)}</span>
-            <span class="lg:hidden font-mono text-mono-sm text-light-on-surface-variant">${escapeHtml(p.supplier)} • ${escapeHtml(p.sku)}</span>
-          </div>
-        </td>
-        <td class="hidden lg:table-cell px-gutter-md py-gutter-md">
-          <div class="flex flex-col gap-gutter-xs">
-            <span class="font-body text-body-md text-light-on-surface">${escapeHtml(p.supplier)}</span>
-            <span class="font-body text-body-sm text-light-on-surface-variant">${escapeHtml(p.brand)}</span>
-          </div>
-        </td>
-        <td class="px-gutter-md py-gutter-md tabular-nums"><span class="font-label text-label-lg text-light-on-surface whitespace-nowrap">${formatRupiah(p.buy_price)}</span></td>
-        <td class="px-gutter-md py-gutter-md tabular-nums"><span class="font-label text-label-lg text-light-on-surface whitespace-nowrap">${Number(p.stock)} unit</span></td>
-        <td class="px-gutter-md py-gutter-md">
-          <div class="flex flex-col lg:flex-row lg:flex-wrap items-start lg:items-center gap-gutter-xs">
-            <span class="font-label text-label-sm ${status.cls} px-gutter-sm py-gutter-xs rounded-full whitespace-nowrap">${status.label}</span>
-            ${p.imei_synced ? '<span class="font-label text-label-sm bg-light-surface-variant text-light-on-surface-variant px-gutter-sm py-gutter-xs rounded-full whitespace-nowrap">IMEI Terdaftar</span>' : ''}
-          </div>
-        </td>
-        <td class="px-gutter-md py-gutter-md text-right">
-          <div class="inline-flex items-center gap-gutter-xs">
-            <button type="button" onclick="openEdit('${escapeHtml(p.sku)}')" aria-label="Ubah ${escapeHtml(p.name)}" class="p-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-variant hover:text-light-on-surface"><span class="material-symbols-outlined text-title-md">edit</span></button>
-            <button type="button" onclick="openDelete('${escapeHtml(p.sku)}')" aria-label="Hapus ${escapeHtml(p.name)}" class="p-gutter-sm rounded text-error hover:bg-error-container"><span class="material-symbols-outlined text-title-md">delete</span></button>
-          </div>
-        </td>
-      `;
+      const tr = el('tr', 'hover:bg-light-surface transition-colors duration-state-change');
+
+      const tdName = el('td', 'px-gutter-md py-gutter-md');
+      const nameCol = el('div', 'flex flex-col gap-gutter-xs');
+      nameCol.append(
+        el('span', 'font-label text-label-lg text-light-on-surface', p.name),
+        el('span', 'hidden lg:inline font-mono text-mono-sm text-light-on-surface-variant', p.sku),
+        el('span', 'lg:hidden font-mono text-mono-sm text-light-on-surface-variant', `${p.supplier} • ${p.sku}`)
+      );
+      tdName.appendChild(nameCol);
+
+      const tdDist = el('td', 'hidden lg:table-cell px-gutter-md py-gutter-md');
+      const distCol = el('div', 'flex flex-col gap-gutter-xs');
+      distCol.append(
+        el('span', 'font-body text-body-md text-light-on-surface', p.supplier),
+        el('span', 'font-body text-body-sm text-light-on-surface-variant', p.brand)
+      );
+      tdDist.appendChild(distCol);
+
+      const tdPrice = el('td', 'px-gutter-md py-gutter-md tabular-nums');
+      tdPrice.appendChild(el('span', 'font-label text-label-lg text-light-on-surface whitespace-nowrap', formatRupiah(p.buy_price)));
+
+      const tdStock = el('td', 'px-gutter-md py-gutter-md tabular-nums');
+      tdStock.appendChild(el('span', 'font-label text-label-lg text-light-on-surface whitespace-nowrap', `${Number(p.stock)} unit`));
+
+      const tdStatus = el('td', 'px-gutter-md py-gutter-md');
+      const stWrap = el('div', 'flex flex-col lg:flex-row lg:flex-wrap items-start lg:items-center gap-gutter-xs');
+      stWrap.appendChild(el('span', `font-label text-label-sm ${status.cls} px-gutter-sm py-gutter-xs rounded-full whitespace-nowrap`, status.label));
+      if (p.imei_synced) {
+        stWrap.appendChild(el('span', 'font-label text-label-sm bg-light-surface-variant text-light-on-surface-variant px-gutter-sm py-gutter-xs rounded-full whitespace-nowrap', 'IMEI Terdaftar'));
+      }
+      tdStatus.appendChild(stWrap);
+
+      const tdActions = el('td', 'px-gutter-md py-gutter-md text-right');
+      const actWrap = el('div', 'inline-flex items-center gap-gutter-xs');
+      const editBtn = el('button', 'p-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-variant hover:text-light-on-surface', null, {
+        type: 'button',
+        'aria-label': `Ubah ${p.name}`,
+      });
+      editBtn.appendChild(el('span', 'material-symbols-outlined text-title-md', 'edit'));
+      editBtn.addEventListener('click', () => window.openEdit(p.sku));
+
+      const delBtn = el('button', 'p-gutter-sm rounded text-error hover:bg-error-container', null, {
+        type: 'button',
+        'aria-label': `Hapus ${p.name}`,
+      });
+      delBtn.appendChild(el('span', 'material-symbols-outlined text-title-md', 'delete'));
+      delBtn.addEventListener('click', () => window.openDelete(p.sku));
+
+      actWrap.append(editBtn, delBtn);
+      tdActions.appendChild(actWrap);
+
+      tr.append(tdName, tdDist, tdPrice, tdStock, tdStatus, tdActions);
       tbody.appendChild(tr);
 
-      const card = document.createElement('article');
-      card.className = 'bg-light-surface-card border border-light-outline rounded-md p-gutter-md flex flex-col gap-gutter-sm';
-      card.innerHTML = `
-        <header class="flex items-start justify-between gap-gutter-sm">
-          <div class="flex flex-col min-w-0">
-            <span class="font-mono text-mono-sm text-light-on-surface-variant truncate">${escapeHtml(p.sku)} • ${escapeHtml(p.supplier)}</span>
-            <h3 class="font-title text-title-md text-light-on-surface truncate">${escapeHtml(p.name)}</h3>
-          </div>
-          <span class="font-label text-label-sm ${status.cls} px-gutter-sm py-gutter-xs rounded-full shrink-0">${status.label}</span>
-        </header>
-        <div class="bg-light-surface rounded px-gutter-sm py-gutter-xs flex flex-col gap-gutter-xs">
-          <div class="flex items-center justify-between gap-gutter-sm">
-            <span class="font-body text-body-sm text-light-on-surface-variant">Harga Beli</span>
-            <span class="font-label text-label-lg text-light-on-surface tabular-nums">${formatRupiah(p.buy_price)}</span>
-          </div>
-          <div class="flex items-center justify-between gap-gutter-sm">
-            <span class="font-body text-body-sm text-light-on-surface-variant">Stok Masuk</span>
-            <span class="font-label text-label-lg text-light-on-surface tabular-nums">${Number(p.stock)} unit</span>
-          </div>
-        </div>
-        <footer class="flex items-center justify-between gap-gutter-xs pt-gutter-xs border-t border-light-outline">
-          <div>
-            ${p.imei_synced ? '<span class="font-label text-label-xs bg-light-surface-variant text-light-on-surface-variant px-gutter-sm py-gutter-xs rounded-full">IMEI Terdaftar</span>' : ''}
-          </div>
-          <div class="flex items-center gap-gutter-xs">
-            <button type="button" onclick="openEdit('${escapeHtml(p.sku)}')" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-label text-label-sm">
-              <span class="material-symbols-outlined text-body-md" aria-hidden="true">edit</span>
-              <span>Ubah</span>
-            </button>
-            <button type="button" onclick="openDelete('${escapeHtml(p.sku)}')" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-error-container text-on-error-container font-label text-label-sm">
-              <span class="material-symbols-outlined text-body-md" aria-hidden="true">delete</span>
-              <span>Hapus</span>
-            </button>
-          </div>
-        </footer>
-      `;
+      const card = el('article', 'bg-light-surface-card border border-light-outline rounded-md p-gutter-md flex flex-col gap-gutter-sm');
+      const cardHeader = el('header', 'flex items-start justify-between gap-gutter-sm');
+      const cardTitleCol = el('div', 'flex flex-col min-w-0');
+      cardTitleCol.append(
+        el('span', 'font-mono text-mono-sm text-light-on-surface-variant truncate', `${p.sku} • ${p.supplier}`),
+        el('h3', 'font-title text-title-md text-light-on-surface truncate', p.name)
+      );
+      cardHeader.append(
+        cardTitleCol,
+        el('span', `font-label text-label-sm ${status.cls} px-gutter-sm py-gutter-xs rounded-full shrink-0`, status.label)
+      );
+
+      const cardMeta = el('div', 'bg-light-surface rounded px-gutter-sm py-gutter-xs flex flex-col gap-gutter-xs');
+      const buyRow = el('div', 'flex items-center justify-between gap-gutter-sm');
+      buyRow.append(
+        el('span', 'font-body text-body-sm text-light-on-surface-variant', 'Harga Beli'),
+        el('span', 'font-label text-label-lg text-light-on-surface tabular-nums', formatRupiah(p.buy_price))
+      );
+      const stockRow = el('div', 'flex items-center justify-between gap-gutter-sm');
+      stockRow.append(
+        el('span', 'font-body text-body-sm text-light-on-surface-variant', 'Stok Masuk'),
+        el('span', 'font-label text-label-lg text-light-on-surface tabular-nums', `${Number(p.stock)} unit`)
+      );
+      cardMeta.append(buyRow, stockRow);
+
+      const cardFooter = el('footer', 'flex items-center justify-between gap-gutter-xs pt-gutter-xs border-t border-light-outline');
+      const leftBadgeWrap = el('div');
+      if (p.imei_synced) {
+        leftBadgeWrap.appendChild(el('span', 'font-label text-label-xs bg-light-surface-variant text-light-on-surface-variant px-gutter-sm py-gutter-xs rounded-full', 'IMEI Terdaftar'));
+      }
+      const mBtnWrap = el('div', 'flex items-center gap-gutter-xs');
+      const mEditBtn = el('button', 'inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-label text-label-sm', null, { type: 'button' });
+      mEditBtn.append(
+        el('span', 'material-symbols-outlined text-body-md', 'edit', { 'aria-hidden': 'true' }),
+        el('span', '', 'Ubah')
+      );
+      mEditBtn.addEventListener('click', () => window.openEdit(p.sku));
+
+      const mDelBtn = el('button', 'inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-error-container text-on-error-container font-label text-label-sm', null, { type: 'button' });
+      mDelBtn.append(
+        el('span', 'material-symbols-outlined text-body-md', 'delete', { 'aria-hidden': 'true' }),
+        el('span', '', 'Hapus')
+      );
+      mDelBtn.addEventListener('click', () => window.openDelete(p.sku));
+
+      mBtnWrap.append(mEditBtn, mDelBtn);
+      cardFooter.append(leftBadgeWrap, mBtnWrap);
+
+      card.append(cardHeader, cardMeta, cardFooter);
       mobileList.appendChild(card);
     });
   }
+
+  document.querySelectorAll('[data-open-create-purchase]').forEach(btn => {
+    btn.addEventListener('click', () => window.openCreatePurchase());
+  });
 
   window.openCreatePurchase = function() {
     document.getElementById('modal-title').textContent = 'Input Pembelian Baru';

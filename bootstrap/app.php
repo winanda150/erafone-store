@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureUserRole;
+use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\TrackUserActivity;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -14,7 +15,25 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->trustProxies(at: '*');
+        $configuredProxies = env('TRUSTED_PROXIES');
+        $isVercel = (bool) (getenv('VERCEL') || getenv('VERCEL_ENV'));
+
+        $trustedAt = match (true) {
+            is_string($configuredProxies) && trim($configuredProxies) === '*' => '*',
+            is_string($configuredProxies) && trim($configuredProxies) !== '' => array_values(array_filter(array_map('trim', explode(',', $configuredProxies)))),
+            $isVercel => '*',
+            default => ['127.0.0.1', '::1'],
+        };
+
+        // Exclude HEADER_X_FORWARDED_HOST to prevent Host-header poisoning
+        $middleware->trustProxies(
+            at: $trustedAt,
+            headers: Request::HEADER_X_FORWARDED_FOR
+                | Request::HEADER_X_FORWARDED_PROTO
+                | Request::HEADER_X_FORWARDED_PORT,
+        );
+
+        $middleware->append(SecurityHeaders::class);
 
         $middleware->alias([
             'role' => EnsureUserRole::class,

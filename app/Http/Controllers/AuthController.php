@@ -7,11 +7,15 @@ use App\Services\ErafoneRepository;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\View\View;
 use Throwable;
 
 class AuthController extends Controller
 {
+    private const MAX_FAILED_ATTEMPTS = 5;
+    private const LOCKOUT_DECAY_SECONDS = 60;
+
     public function __construct(private ErafoneRepository $repository)
     {
     }
@@ -22,39 +26,49 @@ class AuthController extends Controller
             return redirect()->route('dashboard');
         }
 
+        $showSetupHint = app()->isLocal() && ! $this->repository->isConfigured();
+
         return view('auth.login', [
-            'firebaseConfigured' => $this->repository->isConfigured(),
-            'firebaseProjectId' => $this->repository->projectId(),
+            'firebaseConfigured' => ! $showSetupHint,
         ]);
     }
 
     public function login(Request $request): RedirectResponse
     {
         $credentials = $request->validate([
-            'identity' => ['required', 'string'],
-            'password' => ['required', 'string'],
+            'identity' => ['required', 'string', 'max:150'],
+            'password' => ['required', 'string', 'max:128'],
         ]);
+
+        $identity = trim((string) $credentials['identity']);
+        $throttleKey = 'auth-fail:' . strtolower($identity) . '|' . $request->ip();
+
+        if (RateLimiter::tooManyAttempts($throttleKey, self::MAX_FAILED_ATTEMPTS)) {
+            $seconds = RateLimiter::availableIn($throttleKey);
+
+            return back()
+                ->withInput($request->only('identity'))
+                ->withErrors([
+                    'identity' => "Terlalu banyak percobaan masuk gagal. Silakan coba lagi dalam {$seconds} detik.",
+                ]);
+        }
 
         if (! $this->repository->isConfigured()) {
             return back()
                 ->withInput($request->only('identity'))
-                ->withErrors(['identity' => 'Kredensial Firebase Service Account (FIREBASE_CREDENTIALS) belum dikonfigurasi.']);
+                ->withErrors([
+                    'identity' => 'Layanan autentikasi belum tersedia saat ini. Silakan hubungi administrator sistem.',
+                ]);
         }
 
         try {
-            $candidate = $this->repository->findUserByIdentity((string) $credentials['identity']);
-            if ($candidate && $candidate->status !== 'Aktif') {
-                return back()
-                    ->withInput($request->only('identity'))
-                    ->withErrors(['identity' => 'Akun staf berstatus Nonaktif. Hubungi Area Manager untuk aktivasi.']);
-            }
-
             $remember = $request->boolean('remember');
 
             if (Auth::attempt([
-                'identity' => trim((string) $credentials['identity']),
+                'identity' => $identity,
                 'password' => (string) $credentials['password'],
             ], $remember)) {
+                RateLimiter::clear($throttleKey);
                 $request->session()->regenerate();
 
                 /** @var User $user */
@@ -64,10 +78,16 @@ class AuthController extends Controller
                 return redirect()->intended(route('dashboard'));
             }
         } catch (Throwable $e) {
+            report($e);
+
             return back()
                 ->withInput($request->only('identity'))
-                ->withErrors(['identity' => 'Koneksi Cloud Firestore gagal: ' . $e->getMessage()]);
+                ->withErrors([
+                    'identity' => 'Layanan autentikasi sedang mengalami gangguan sementara. Silakan coba beberapa saat lagi.',
+                ]);
         }
+
+        RateLimiter::hit($throttleKey, self::LOCKOUT_DECAY_SECONDS);
 
         return back()
             ->withInput($request->only('identity'))
@@ -80,6 +100,11 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login');
+        $response = redirect()->route('login');
+        if ($request->isSecure()) {
+            $response->headers->set('Clear-Site-Data', '"cookies", "storage"');
+        }
+
+        return $response;
     }
 }

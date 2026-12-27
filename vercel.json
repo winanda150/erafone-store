@@ -12,18 +12,38 @@
   "routes": [
     {
       "src": "/build/(.*)",
+      "headers": {
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "Cross-Origin-Resource-Policy": "same-origin"
+      },
       "dest": "/build/$1"
     },
     {
       "src": "/images/(.*)",
+      "headers": {
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "Cross-Origin-Resource-Policy": "same-origin"
+      },
       "dest": "/images/$1"
     },
     {
       "src": "/favicon\\.ico",
+      "headers": {
+        "X-Content-Type-Options": "nosniff",
+        "Cross-Origin-Resource-Policy": "same-origin"
+      },
       "dest": "/favicon.ico"
     },
     {
       "src": "/robots\\.txt",
+      "headers": {
+        "X-Content-Type-Options": "nosniff",
+        "Cross-Origin-Resource-Policy": "same-origin"
+      },
       "dest": "/robots.txt"
     },
     {
