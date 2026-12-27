@@ -421,6 +421,13 @@ class SecurityHardeningTest extends TestCase
         /** @var FirestoreUserProvider $provider */
         $provider = app('auth')->createUserProvider('users');
         $this->assertNull($provider->retrieveByToken('ERF-USR-006', 'stale-remember-token'));
+
+        // Active session belonging to a deactivated user is terminated by TrackUserActivity
+        $deactivated = $this->user('ERF-USR-006');
+        $this->actingAs($deactivated)
+            ->get('/dashboard')
+            ->assertRedirect('/login');
+        $this->assertGuest();
     }
 
     public function test_firestore_document_id_validation_and_export_protections(): void
