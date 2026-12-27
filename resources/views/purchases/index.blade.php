@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Erafone Pembelian - Erafone Admin')
+@section('meta_description', 'Kelola pengadaan unit smartphone dari distributor resmi, harga beli, nomor batch IMEI, dan ketersediaan stok nasional gerai Erafone.')
 @section('page-title', 'Pembelian & Stok Masuk')
 @section('page-subtitle', 'Kelola pengadaan unit HP dari distributor resmi, harga beli, dan stok nasional.')
 
@@ -118,7 +119,7 @@
       </select>
     </div>
 
-    <div class="flex items-center gap-gutter-xs overflow-x-auto pb-gutter-xs md:pb-0 md:flex-wrap" role="group" aria-label="Filter merek">
+    <div class="no-scrollbar flex items-center gap-gutter-xs overflow-x-auto md:flex-wrap" role="group" aria-label="Filter merek">
       <button type="button" data-brand="Semua" class="brand-chip shrink-0 whitespace-nowrap px-gutter-md py-gutter-xs rounded-full font-label text-label-sm bg-light-primary text-light-on-primary transition-colors duration-state-change">Semua</button>
       @foreach(['Apple', 'Samsung', 'OPPO', 'Xiaomi', 'vivo'] as $brand)
         <button type="button" data-brand="{{ $brand }}" class="brand-chip shrink-0 whitespace-nowrap px-gutter-md py-gutter-xs rounded-full font-label text-label-sm bg-light-surface-card md:bg-light-surface-variant border border-light-outline md:border-0 text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">{{ $brand }}</button>
@@ -127,7 +128,7 @@
   </div>
 
   <!-- Desktop & Tablet Table -->
-  <div class="hidden md:block w-full overflow-x-auto">
+  <div class="no-scrollbar hidden md:block w-full overflow-x-auto">
     <table class="w-full text-left border-collapse">
       <thead class="bg-light-surface-variant border-b border-light-outline">
         <tr>

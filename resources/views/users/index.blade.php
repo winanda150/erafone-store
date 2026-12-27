@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Erafone Data User - Erafone Admin')
+@section('meta_description', 'Kelola data user internal Erafone, peran akses admin dan kasir, penempatan cabang gerai, serta status akun aktif secara terpusat.')
 @section('page-title', 'Data User')
 @section('page-subtitle', 'Kelola akun pengelola internal Erafone, peran akses, penempatan cabang, dan status aktif.')
 
@@ -118,7 +119,7 @@
       </button>
     </div>
 
-    <div class="flex items-center gap-gutter-xs overflow-x-auto pb-gutter-xs md:pb-0 md:flex-wrap" role="group" aria-label="Filter peran user">
+    <div class="no-scrollbar flex items-center gap-gutter-xs overflow-x-auto md:flex-wrap" role="group" aria-label="Filter peran user">
       <button type="button" data-role="Semua" class="role-chip shrink-0 whitespace-nowrap px-gutter-md py-gutter-xs rounded-full font-label text-label-sm bg-light-primary text-light-on-primary">Semua Role</button>
       @foreach($roles as $role)
         <button type="button" data-role="{{ $role }}" class="role-chip shrink-0 whitespace-nowrap px-gutter-md py-gutter-xs rounded-full font-label text-label-sm bg-light-surface-card md:bg-light-surface-variant border border-light-outline md:border-0 text-light-on-surface-variant hover:text-light-on-surface">{{ $role }}</button>
@@ -127,7 +128,7 @@
   </div>
 
   <!-- Desktop & Tablet Table -->
-  <div class="hidden md:block w-full overflow-x-auto">
+  <div class="no-scrollbar hidden md:block w-full overflow-x-auto">
     <table class="w-full text-left border-collapse">
       <thead class="bg-light-surface-variant border-b border-light-outline">
         <tr>

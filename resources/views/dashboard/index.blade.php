@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Erafone Dashboard - Erafone Admin')
+@section('meta_description', 'Ringkasan transaksi penjualan, pengadaan stok distributor resmi, performa cabang, dan aktivitas operasional harian gerai Erafone.')
 @section('page-title', 'Dashboard')
 @section('page-subtitle', 'Ringkasan transaksi penjualan, pembelian stok distributor, dan aktivitas user hari ini.')
 

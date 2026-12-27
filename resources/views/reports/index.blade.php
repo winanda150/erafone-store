@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Erafone Laporan - Erafone Admin')
+@section('meta_description', 'Rekapitulasi laporan penjualan, pembelian stok, margin keuntungan, dan ekspor audit operasional Excel serta PDF cabang Erafone.')
 @section('page-title', 'Laporan')
 @section('page-subtitle', 'Rekapitulasi otomatis dari data penjualan, pembelian, keuntungan, dan kerugian cabang Erafone.')
 
@@ -172,7 +173,7 @@
       </select>
     </div>
 
-    <div class="flex items-center gap-gutter-xs overflow-x-auto pb-gutter-xs md:pb-0 md:flex-wrap" role="group" aria-label="Filter kategori laporan">
+    <div class="no-scrollbar flex items-center gap-gutter-xs overflow-x-auto md:flex-wrap" role="group" aria-label="Filter kategori laporan">
       <button type="button" data-cat="Semua" class="cat-chip shrink-0 whitespace-nowrap px-gutter-md py-gutter-xs rounded-full font-label text-label-sm bg-light-primary text-light-on-primary">Semua</button>
       <button type="button" data-cat="Penjualan" class="cat-chip shrink-0 whitespace-nowrap px-gutter-md py-gutter-xs rounded-full font-label text-label-sm bg-light-surface-card md:bg-light-surface-variant border border-light-outline md:border-0 text-light-on-surface-variant hover:text-light-on-surface">Penjualan</button>
       <button type="button" data-cat="Pembelian" class="cat-chip shrink-0 whitespace-nowrap px-gutter-md py-gutter-xs rounded-full font-label text-label-sm bg-light-surface-card md:bg-light-surface-variant border border-light-outline md:border-0 text-light-on-surface-variant hover:text-light-on-surface">Pembelian</button>
@@ -181,7 +182,7 @@
   </div>
 
   <!-- Desktop & Tablet Table -->
-  <div class="hidden md:block w-full overflow-x-auto">
+  <div class="no-scrollbar hidden md:block w-full overflow-x-auto">
     <table class="w-full text-left border-collapse">
       <thead class="bg-light-surface-variant border-b border-light-outline">
         <tr>

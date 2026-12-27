@@ -162,7 +162,53 @@ dialog::backdrop {
     transition-duration: var(--duration-state-change);
 }
 
+@utility no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+
+    @supports not (scrollbar-width: none) {
+        &::-webkit-scrollbar {
+            display: none;
+        }
+    }
+}
+
 @layer base {
+    :root {
+        --scrollbar-thumb: var(--color-erafone-red);
+        --scrollbar-track: var(--color-erafone-red-tint);
+    }
+
+    html,
+    #main-content {
+        scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+        scrollbar-width: thin;
+    }
+
+    @supports not (scrollbar-color: auto) {
+        html,
+        #main-content {
+            scrollbar-width: auto;
+        }
+
+        html::-webkit-scrollbar,
+        #main-content::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        html::-webkit-scrollbar-thumb,
+        #main-content::-webkit-scrollbar-thumb {
+            background: var(--scrollbar-thumb);
+            border-radius: 9999px;
+        }
+
+        html::-webkit-scrollbar-track,
+        #main-content::-webkit-scrollbar-track {
+            background: var(--scrollbar-track);
+        }
+    }
+
     button:not(:disabled),
     [type='button']:not(:disabled),
     [type='submit']:not(:disabled),

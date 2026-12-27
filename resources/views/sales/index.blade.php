@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Erafone Penjualan - Erafone Admin')
+@section('meta_description', 'Catat dan pantau transaksi penjualan toko Erafone, nomor invoice pelanggan, validasi IMEI unit keluar, dan status pembayaran kasir.')
 @section('page-title', 'Penjualan')
 @section('page-subtitle', 'Catat transaksi penjualan toko, invoice pelanggan, nomor IMEI unit keluar, dan status pembayaran.')
 
@@ -124,7 +125,7 @@
       </select>
     </div>
 
-    <div class="flex items-center gap-gutter-xs overflow-x-auto pb-gutter-xs md:pb-0 md:flex-wrap" role="group" aria-label="Filter metode pembayaran">
+    <div class="no-scrollbar flex items-center gap-gutter-xs overflow-x-auto md:flex-wrap" role="group" aria-label="Filter metode pembayaran">
       <button type="button" data-method="Semua" class="method-chip shrink-0 whitespace-nowrap px-gutter-md py-gutter-xs rounded-full font-label text-label-sm bg-light-primary text-light-on-primary">Semua</button>
       <button type="button" data-method="Tunai / QRIS" class="method-chip shrink-0 whitespace-nowrap px-gutter-md py-gutter-xs rounded-full font-label text-label-sm bg-light-surface-card md:bg-light-surface-variant border border-light-outline md:border-0 text-light-on-surface-variant">Tunai / QRIS</button>
       <button type="button" data-method="Kartu Kredit" class="method-chip shrink-0 whitespace-nowrap px-gutter-md py-gutter-xs rounded-full font-label text-label-sm bg-light-surface-card md:bg-light-surface-variant border border-light-outline md:border-0 text-light-on-surface-variant">Kartu Kredit</button>
@@ -133,7 +134,7 @@
   </div>
 
   <!-- Desktop & Tablet Table -->
-  <div class="hidden md:block w-full overflow-x-auto">
+  <div class="no-scrollbar hidden md:block w-full overflow-x-auto">
     <table class="w-full text-left border-collapse">
       <thead class="bg-light-surface-variant border-b border-light-outline">
         <tr>

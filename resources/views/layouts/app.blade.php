@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="@yield('meta_description', 'Panel administrasi operasional gerai Erafone untuk manajemen penjualan, pengadaan stok HP resmi, data user, dan laporan cabang.')">
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>@yield('title', 'Erafone Admin')</title>
   <link rel="icon" type="image/png" href="{{ asset('images/erafone-favicon.png') }}">
