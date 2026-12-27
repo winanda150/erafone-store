@@ -41,13 +41,16 @@
 
     <!-- 4 KPI Cards -->
     <section aria-label="Metrik utama hari ini"
-        class="grid grid-cols-2 lg:grid-cols-4 gap-gutter-sm lg:gap-gutter-md items-stretch">
+        class="grid grid-cols-2 lg:grid-cols-4 gap-gutter-sm sm:gap-gutter-md items-stretch">
         <article
-            class="h-full bg-light-surface-card text-light-on-surface-card border border-light-outline rounded-md p-gutter-sm lg:p-gutter-md flex flex-col justify-between gap-gutter-sm">
+            class="h-full bg-light-surface-card text-light-on-surface-card border border-light-outline rounded-md p-gutter-sm sm:p-gutter-md flex flex-col justify-between gap-gutter-xs sm:gap-gutter-sm">
             <header class="flex items-center justify-between gap-gutter-sm">
-                <h2 class="font-label text-label-sm text-light-on-surface-variant">Penjualan</h2>
+                <h2 class="font-label text-label-sm text-light-on-surface-variant">
+                    <span class="sm:hidden">Penjualan</span>
+                    <span class="hidden sm:inline">Penjualan Hari Ini</span>
+                </h2>
                 <span
-                    class="hidden sm:inline-flex w-8 h-8 rounded bg-erafone-red-tint text-on-erafone-red-tint items-center justify-center">
+                    class="hidden sm:inline-flex w-8 h-8 rounded bg-erafone-red-tint text-on-erafone-red-tint items-center justify-center shrink-0">
                     <span class="material-symbols-outlined text-title-md" aria-hidden="true">receipt_long</span>
                 </span>
             </header>
@@ -55,17 +58,20 @@
                 <p class="font-headline text-headline-md text-light-on-surface tabular-nums">
                     {{ ErafoneRepository::formatRupiahShort($salesTotal) }}</p>
                 <span
-                    class="font-label text-label-sm bg-success-container text-on-success-container px-gutter-sm py-gutter-xs rounded-full">{{ $salesCount }}
+                    class="hidden sm:inline-block font-label text-label-sm bg-success-container text-on-success-container px-gutter-sm py-gutter-xs rounded-full">{{ $salesCount }}
                     trx</span>
             </div>
         </article>
 
         <article
-            class="h-full bg-light-surface-card text-light-on-surface-card border border-light-outline rounded-md p-gutter-sm lg:p-gutter-md flex flex-col justify-between gap-gutter-sm">
+            class="h-full bg-light-surface-card text-light-on-surface-card border border-light-outline rounded-md p-gutter-sm sm:p-gutter-md flex flex-col justify-between gap-gutter-xs sm:gap-gutter-sm">
             <header class="flex items-center justify-between gap-gutter-sm">
-                <h2 class="font-label text-label-sm text-light-on-surface-variant">Stok Unit Masuk</h2>
+                <h2 class="font-label text-label-sm text-light-on-surface-variant">
+                    <span class="sm:hidden">Pembelian</span>
+                    <span class="hidden sm:inline">Pembelian Masuk</span>
+                </h2>
                 <span
-                    class="hidden sm:inline-flex w-8 h-8 rounded bg-success-container text-on-success-container items-center justify-center">
+                    class="hidden sm:inline-flex w-8 h-8 rounded bg-success-container text-on-success-container items-center justify-center shrink-0">
                     <span class="material-symbols-outlined text-title-md" aria-hidden="true">shopping_bag</span>
                 </span>
             </header>
@@ -73,34 +79,40 @@
                 <p class="font-headline text-headline-md text-light-on-surface tabular-nums">
                     {{ number_format($totalUnitsIn) }} unit</p>
                 <span
-                    class="font-label text-label-sm bg-light-surface-variant text-light-on-surface-variant px-gutter-sm py-gutter-xs rounded-full">{{ $activePoCount }}
+                    class="hidden sm:inline-block font-label text-label-sm bg-light-surface-variant text-light-on-surface-variant px-gutter-sm py-gutter-xs rounded-full">{{ $activePoCount }}
                     PO aktif</span>
             </div>
         </article>
 
         <article
-            class="h-full bg-light-surface-card text-light-on-surface-card border border-light-outline rounded-md p-gutter-sm lg:p-gutter-md flex flex-col justify-between gap-gutter-sm">
+            class="h-full bg-light-surface-card text-light-on-surface-card border border-light-outline rounded-md p-gutter-sm sm:p-gutter-md flex flex-col justify-between gap-gutter-xs sm:gap-gutter-sm">
             <header class="flex items-center justify-between gap-gutter-sm">
-                <h2 class="font-label text-label-sm text-light-on-surface-variant">Stok Kritis IMEI</h2>
+                <h2 class="font-label text-label-sm text-light-on-surface-variant">
+                    <span class="sm:hidden">Stok Kritis</span>
+                    <span class="hidden sm:inline">Stok Kritis IMEI</span>
+                </h2>
                 <span
-                    class="hidden sm:inline-flex w-8 h-8 rounded bg-warning-container text-on-warning-container items-center justify-center">
+                    class="hidden sm:inline-flex w-8 h-8 rounded bg-warning-container text-on-warning-container items-center justify-center shrink-0">
                     <span class="material-symbols-outlined text-title-md" aria-hidden="true">warning</span>
                 </span>
             </header>
             <div class="flex flex-wrap items-baseline justify-between gap-gutter-sm">
                 <p class="font-headline text-headline-md text-warning tabular-nums">{{ $lowStockCount }} SKU</p>
                 <span
-                    class="font-label text-label-sm bg-warning-container text-on-warning-container px-gutter-sm py-gutter-xs rounded-full">&lt;
+                    class="hidden sm:inline-block font-label text-label-sm bg-warning-container text-on-warning-container px-gutter-sm py-gutter-xs rounded-full">&lt;
                     10 unit</span>
             </div>
         </article>
 
         <article
-            class="h-full bg-light-surface-card text-light-on-surface-card border border-light-outline rounded-md p-gutter-sm lg:p-gutter-md flex flex-col justify-between gap-gutter-sm">
+            class="h-full bg-light-surface-card text-light-on-surface-card border border-light-outline rounded-md p-gutter-sm sm:p-gutter-md flex flex-col justify-between gap-gutter-xs sm:gap-gutter-sm">
             <header class="flex items-center justify-between gap-gutter-sm">
-                <h2 class="font-label text-label-sm text-light-on-surface-variant">User Pengelola Aktif</h2>
+                <h2 class="font-label text-label-sm text-light-on-surface-variant">
+                    <span class="sm:hidden">User Aktif</span>
+                    <span class="hidden sm:inline">User Pengelola Aktif</span>
+                </h2>
                 <span
-                    class="hidden sm:inline-flex w-8 h-8 rounded bg-light-surface-variant text-light-on-surface items-center justify-center">
+                    class="hidden sm:inline-flex w-8 h-8 rounded bg-light-surface-variant text-light-on-surface items-center justify-center shrink-0">
                     <span class="material-symbols-outlined text-title-md" aria-hidden="true">group</span>
                 </span>
             </header>
@@ -108,24 +120,27 @@
                 <p class="font-headline text-headline-md text-light-on-surface tabular-nums">{{ $activeUsersCount }} user
                 </p>
                 <span
-                    class="font-label text-label-sm bg-erafone-yellow text-on-erafone-yellow px-gutter-sm py-gutter-xs rounded-full">{{ $branchCount }}
+                    class="hidden sm:inline-block font-label text-label-sm bg-erafone-yellow text-on-erafone-yellow px-gutter-sm py-gutter-xs rounded-full">{{ $branchCount }}
                     cabang</span>
             </div>
         </article>
     </section>
 
-    <!-- Primary Chart + Restock Alert Grid -->
-    <section class="grid grid-cols-1 lg:grid-cols-3 gap-gutter-md items-stretch">
+    <!-- Main Dashboard Grid: Mobile 1-col, Tablet 2-col (Chart full, Stok + Merek side-by-side, Aktivitas full), Desktop 12-col -->
+    <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-gutter-md items-stretch">
         <article
-            class="lg:col-span-2 bg-light-surface-card border border-light-outline rounded-md p-gutter-md lg:p-gutter-lg flex flex-col justify-between gap-gutter-md lg:gap-gutter-lg">
+            class="md:col-span-2 lg:col-span-8 bg-light-surface-card border border-light-outline rounded-md p-gutter-md lg:p-gutter-lg flex flex-col justify-between gap-gutter-sm sm:gap-gutter-md lg:gap-gutter-lg">
             <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
                 <div class="flex flex-col gap-gutter-xs">
-                    <h2 class="font-title text-title-md text-light-on-surface">Tren Penjualan vs Pembelian</h2>
-                    <p class="font-body text-body-sm text-light-on-surface-variant">Perbandingan unit terjual dan pembelian
+                    <h2 class="font-title text-title-md text-light-on-surface">
+                        <span class="sm:hidden">Penjualan vs Pembelian</span>
+                        <span class="hidden sm:inline">Tren Penjualan vs Pembelian</span>
+                    </h2>
+                    <p class="hidden sm:block font-body text-body-sm text-light-on-surface-variant">Perbandingan unit terjual dan pembelian
                         masuk distributor</p>
                 </div>
-                <div class="flex flex-wrap items-center gap-gutter-md">
-                    <div class="flex items-center gap-gutter-sm">
+                <div class="flex flex-wrap items-center gap-gutter-sm sm:gap-gutter-md">
+                    <div class="hidden sm:flex items-center gap-gutter-sm">
                         <span
                             class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-on-surface-variant"><span
                                 class="w-2.5 h-2.5 rounded-sm bg-erafone-red"></span>Penjualan</span>
@@ -136,26 +151,31 @@
                     <div class="inline-flex items-center bg-light-surface-variant p-gutter-xs rounded" role="group"
                         aria-label="Rentang waktu">
                         <button type="button" data-range="7d"
-                            class="range-btn px-gutter-md py-gutter-xs rounded font-label text-label-sm bg-light-surface-card text-light-on-surface">7
+                            class="range-btn px-gutter-sm sm:px-gutter-md py-gutter-xs rounded font-label text-label-sm bg-light-surface-card text-light-on-surface">7
                             Hari</button>
                         <button type="button" data-range="30d"
-                            class="range-btn px-gutter-md py-gutter-xs rounded font-label text-label-sm text-light-on-surface-variant">30
+                            class="range-btn px-gutter-sm sm:px-gutter-md py-gutter-xs rounded font-label text-label-sm text-light-on-surface-variant">30
                             Hari</button>
                     </div>
                 </div>
             </header>
 
-            <div class="relative w-full h-56">
+            <div class="flex sm:hidden items-center justify-end gap-gutter-sm">
+                <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-on-surface-variant"><span class="w-2 h-2 rounded-sm bg-erafone-red"></span>Penjualan</span>
+                <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-on-surface-variant"><span class="w-2 h-2 rounded-sm bg-light-outline-strong"></span>Pembelian</span>
+            </div>
+
+            <div class="relative w-full h-44 sm:h-56">
                 <canvas id="sales-chart" aria-label="Grafik tren penjualan dan pembelian"></canvas>
             </div>
         </article>
 
         <article
-            class="bg-light-surface-card border border-light-outline rounded-md p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-md">
+            class="md:col-span-1 lg:col-span-4 bg-light-surface-card border border-light-outline rounded-md p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-sm sm:gap-gutter-md">
             <header class="flex items-center justify-between gap-gutter-sm">
                 <div class="flex flex-col gap-gutter-xs">
                     <h2 class="font-title text-title-md text-light-on-surface">Stok Kritis IMEI</h2>
-                    <p class="font-body text-body-sm text-light-on-surface-variant">SKU di bawah batas aman 10 unit</p>
+                    <p class="hidden sm:block font-body text-body-sm text-light-on-surface-variant">SKU di bawah batas aman 10 unit</p>
                 </div>
                 @if (auth()->user()->canAccessModule('pembelian'))
                     <a href="{{ route('pembelian.index') }}"
@@ -163,7 +183,7 @@
                 @endif
             </header>
 
-            <div class="grid grid-cols-2 gap-gutter-sm">
+            <div class="hidden sm:grid grid-cols-2 gap-gutter-sm">
                 <div class="bg-light-surface rounded px-gutter-sm py-gutter-xs flex flex-col">
                     <span class="font-label text-label-xs text-light-on-surface-variant">Kritis (&lt; 10)</span>
                     <span class="font-label text-label-lg text-warning tabular-nums">{{ $lowStockCount }} SKU</span>
@@ -184,7 +204,7 @@
                             ? 'bg-light-surface-variant text-light-on-surface-variant'
                             : (($item['stock'] ?? 0) <= 0 ? 'bg-error-container text-on-error-container' : 'bg-warning-container text-on-warning-container');
                     @endphp
-                    <div class="py-gutter-sm flex items-center justify-between gap-gutter-sm">
+                    <div class="py-gutter-xs sm:py-gutter-sm flex items-center justify-between gap-gutter-sm">
                         <div class="flex flex-col min-w-0">
                             <span class="font-label text-label-lg text-light-on-surface truncate">{{ $item['name'] }}</span>
                             <span class="font-mono text-mono-sm text-light-on-surface-variant truncate">{{ $subInfo }}</span>
@@ -199,17 +219,14 @@
 
             @if (auth()->user()->canAccessModule('pembelian'))
                 <a href="{{ route('pembelian.index') }}"
-                    class="mt-auto w-full text-center px-gutter-md py-gutter-sm rounded border border-light-outline-strong bg-light-surface text-light-on-surface hover:bg-light-surface-variant font-label text-label-lg transition-colors duration-state-change">
+                    class="hidden sm:block mt-auto w-full text-center px-gutter-md py-gutter-sm rounded border border-light-outline-strong bg-light-surface text-light-on-surface hover:bg-light-surface-variant font-label text-label-lg transition-colors duration-state-change">
                     Buka Pembelian &amp; Restock Stok
                 </a>
             @endif
         </article>
-    </section>
 
-    <!-- Bottom Row: Top Brands & Recent Activity -->
-    <section class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-md items-stretch">
         <article
-            class="bg-light-surface-card border border-light-outline rounded-md p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-md">
+            class="md:col-span-1 lg:col-span-6 bg-light-surface-card border border-light-outline rounded-md p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-sm sm:gap-gutter-md">
             <header class="flex items-center justify-between">
                 <h2 class="font-title text-title-md text-light-on-surface">Merek Terlaris Minggu Ini</h2>
                 @if (auth()->user()->canAccessModule('penjualan'))
@@ -235,10 +252,10 @@
                 @foreach ($brandSeries as $brand)
                     <div class="flex flex-col gap-gutter-xs">
                         <div class="flex justify-between">
-                            <span class="font-label text-label-lg">{{ $brand['label'] }}</span>
+                            <span class="font-label text-label-sm sm:text-label-lg">{{ $brand['label'] }}</span>
                             <span class="font-label text-label-sm tabular-nums">{{ $brand['pct'] }}%</span>
                         </div>
-                        <div class="w-full h-2.5 rounded-full bg-light-surface-variant overflow-hidden">
+                        <div class="w-full h-2 sm:h-2.5 rounded-full bg-light-surface-variant overflow-hidden">
                             <div class="h-full {{ $brand['color'] }} rounded-full" style="width: {{ $brand['pct'] }}%">
                             </div>
                         </div>
@@ -253,7 +270,7 @@
         </article>
 
         <article
-            class="bg-light-surface-card border border-light-outline rounded-md p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-md">
+            class="md:col-span-2 lg:col-span-6 bg-light-surface-card border border-light-outline rounded-md p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-sm sm:gap-gutter-md">
             <header class="flex items-center justify-between">
                 <h2 class="font-title text-title-md text-light-on-surface">Aktivitas Transaksi Terakhir</h2>
                 @if (auth()->user()->canAccessModule('laporan'))
@@ -263,16 +280,14 @@
             </header>
             <div class="flex flex-col divide-y divide-light-outline">
                 @forelse($recentLogs as $log)
-                    <div class="py-gutter-sm flex items-center justify-between gap-gutter-sm">
-                        <div class="flex flex-col min-w-0">
-                            <span
-                                class="font-label text-label-lg text-light-on-surface truncate">{{ $log['title'] ?? 'Aktivitas' }}</span>
-                            <span
-                                class="font-body text-body-sm text-light-on-surface-variant truncate">{{ $log['description'] ?? '' }}</span>
+                    <div class="py-gutter-xs sm:py-gutter-sm flex flex-col gap-gutter-xs">
+                        <div class="flex items-center justify-between gap-gutter-sm">
+                            <span class="font-label text-label-lg text-light-on-surface truncate">{{ $log['title'] ?? 'Aktivitas' }}</span>
+                            <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums shrink-0">
+                                {{ !empty($log['created_at']) ? \Carbon\Carbon::parse($log['created_at'])->diffForHumans() : 'Baru saja' }}
+                            </span>
                         </div>
-                        <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums shrink-0">
-                            {{ !empty($log['created_at']) ? \Carbon\Carbon::parse($log['created_at'])->diffForHumans() : 'Baru saja' }}
-                        </span>
+                        <span class="font-body text-body-sm text-light-on-surface-variant">{{ $log['description'] ?? '' }}</span>
                     </div>
                 @empty
                     <div class="py-gutter-md text-center font-body text-body-sm text-light-on-surface-variant">Belum ada

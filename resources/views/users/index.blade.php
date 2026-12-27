@@ -6,9 +6,23 @@
 
 @section('mobile-header-action')
   <button type="button" onclick="openCreateUser()" class="inline-flex items-center justify-center gap-gutter-xs bg-light-primary text-light-on-primary px-gutter-md py-gutter-xs rounded font-label text-label-sm">
-    <span class="material-symbols-outlined text-title-md" aria-hidden="true">person_add</span>
+    <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
     <span>Tambah</span>
   </button>
+@endsection
+
+@section('mobile-title-action')
+  <button type="button" onclick="openCreateUser()" class="inline-flex items-center justify-center gap-gutter-xs bg-light-primary text-light-on-primary px-gutter-sm py-gutter-xs rounded font-label text-label-sm">
+    <span class="material-symbols-outlined text-body-md" aria-hidden="true">person_add</span>
+    <span>User</span>
+  </button>
+@endsection
+
+@section('tablet-title-action')
+  <a href="{{ route('users.exportExcel') }}" class="inline-flex items-center justify-center gap-gutter-xs border border-light-outline-strong bg-light-surface-card text-light-on-surface hover:bg-light-surface-variant px-gutter-md py-gutter-xs rounded font-label text-label-sm">
+    <span class="material-symbols-outlined text-title-md text-success" aria-hidden="true">table_view</span>
+    <span>Export Excel</span>
+  </a>
 @endsection
 
 @section('header-actions')
@@ -24,81 +38,91 @@
 
 @section('content')
 <!-- 4 KPI Cards -->
-<section aria-label="Ringkasan data user" class="grid grid-cols-2 lg:grid-cols-4 gap-gutter-sm lg:gap-gutter-md items-stretch">
-  <article class="h-full bg-light-surface-card border border-light-outline rounded-md p-gutter-sm lg:p-gutter-md flex flex-col justify-between gap-gutter-sm">
+<section aria-label="Ringkasan data user" class="grid grid-cols-2 lg:grid-cols-4 gap-gutter-sm sm:gap-gutter-md items-stretch">
+  <article class="h-full bg-light-surface-card border border-light-outline rounded-md p-gutter-sm sm:p-gutter-md flex flex-col justify-between gap-gutter-xs sm:gap-gutter-sm">
     <header class="flex items-center justify-between gap-gutter-sm">
       <h2 class="font-label text-label-sm text-light-on-surface-variant truncate">Total User</h2>
       <span class="hidden sm:inline-flex w-8 h-8 rounded bg-erafone-red-tint text-on-erafone-red-tint items-center justify-center shrink-0"><span class="material-symbols-outlined text-title-md">group</span></span>
     </header>
     <div class="flex flex-wrap items-baseline justify-between gap-gutter-sm">
-      <p class="font-headline text-headline-lg text-light-on-surface tabular-nums">{{ $totalUsers }}</p>
-      <span class="font-label text-label-sm bg-light-surface-variant text-light-on-surface-variant px-gutter-sm py-gutter-xs rounded-full">Internal Erafone</span>
+      <p class="font-headline text-headline-md sm:text-headline-lg text-light-on-surface tabular-nums">
+        <span class="sm:hidden">{{ $totalUsers }} user</span>
+        <span class="hidden sm:inline">{{ $totalUsers }}</span>
+      </p>
+      <span class="hidden sm:inline-block font-label text-label-sm bg-light-surface-variant text-light-on-surface-variant px-gutter-sm py-gutter-xs rounded-full">Internal Erafone</span>
     </div>
   </article>
 
-  <article class="h-full bg-light-surface-card border border-light-outline rounded-md p-gutter-sm lg:p-gutter-md flex flex-col justify-between gap-gutter-sm">
+  <article class="h-full bg-light-surface-card border border-light-outline rounded-md p-gutter-sm sm:p-gutter-md flex flex-col justify-between gap-gutter-xs sm:gap-gutter-sm">
     <header class="flex items-center justify-between gap-gutter-sm">
       <h2 class="font-label text-label-sm text-light-on-surface-variant truncate">User Aktif</h2>
       <span class="hidden sm:inline-flex w-8 h-8 rounded bg-success-container text-on-success-container items-center justify-center shrink-0"><span class="material-symbols-outlined text-title-md">verified_user</span></span>
     </header>
     <div class="flex flex-wrap items-baseline justify-between gap-gutter-sm">
-      <p class="font-headline text-headline-lg text-success tabular-nums">{{ $activeUsers }}</p>
-      <span class="font-label text-label-sm bg-success-container text-on-success-container px-gutter-sm py-gutter-xs rounded-full">Akses Aktif</span>
+      <p class="font-headline text-headline-md sm:text-headline-lg text-success tabular-nums">
+        <span class="sm:hidden">{{ $activeUsers }} aktif</span>
+        <span class="hidden sm:inline">{{ $activeUsers }}</span>
+      </p>
+      <span class="hidden sm:inline-block font-label text-label-sm bg-success-container text-on-success-container px-gutter-sm py-gutter-xs rounded-full">Akses Aktif</span>
     </div>
   </article>
 
-  <article class="h-full bg-light-surface-card border border-light-outline rounded-md p-gutter-sm lg:p-gutter-md flex flex-col justify-between gap-gutter-sm">
+  <article class="h-full bg-light-surface-card border border-light-outline rounded-md p-gutter-sm sm:p-gutter-md flex flex-col justify-between gap-gutter-xs sm:gap-gutter-sm">
     <header class="flex items-center justify-between gap-gutter-sm">
       <h2 class="font-label text-label-sm text-light-on-surface-variant truncate">Store Leader</h2>
       <span class="hidden sm:inline-flex w-8 h-8 rounded bg-erafone-yellow text-on-erafone-yellow items-center justify-center shrink-0"><span class="material-symbols-outlined text-title-md">badge</span></span>
     </header>
     <div class="flex flex-wrap items-baseline justify-between gap-gutter-sm">
-      <p class="font-headline text-headline-lg text-light-on-surface tabular-nums">{{ $storeLeaders }}</p>
-      <span class="font-label text-label-sm bg-light-surface-variant text-light-on-surface-variant px-gutter-sm py-gutter-xs rounded-full">PIC Gerai</span>
+      <p class="font-headline text-headline-md sm:text-headline-lg text-light-on-surface tabular-nums">
+        <span class="sm:hidden">{{ $storeLeaders }} PIC</span>
+        <span class="hidden sm:inline">{{ $storeLeaders }}</span>
+      </p>
+      <span class="hidden sm:inline-block font-label text-label-sm bg-light-surface-variant text-light-on-surface-variant px-gutter-sm py-gutter-xs rounded-full">PIC Gerai</span>
     </div>
   </article>
 
-  <article class="h-full bg-light-surface-card border border-light-outline rounded-md p-gutter-sm lg:p-gutter-md flex flex-col justify-between gap-gutter-sm">
+  <article class="h-full bg-light-surface-card border border-light-outline rounded-md p-gutter-sm sm:p-gutter-md flex flex-col justify-between gap-gutter-xs sm:gap-gutter-sm">
     <header class="flex items-center justify-between gap-gutter-sm">
       <h2 class="font-label text-label-sm text-light-on-surface-variant truncate">Nonaktif</h2>
       <span class="hidden sm:inline-flex w-8 h-8 rounded bg-warning-container text-on-warning-container items-center justify-center shrink-0"><span class="material-symbols-outlined text-title-md">person_off</span></span>
     </header>
     <div class="flex flex-wrap items-baseline justify-between gap-gutter-sm">
-      <p class="font-headline text-headline-lg text-warning tabular-nums">{{ $inactiveUsers }}</p>
-      <span class="font-label text-label-sm bg-warning-container text-on-warning-container px-gutter-sm py-gutter-xs rounded-full">Ditangguhkan</span>
+      <p class="font-headline text-headline-md sm:text-headline-lg text-warning tabular-nums">
+        <span class="sm:hidden">{{ $inactiveUsers }} akun</span>
+        <span class="hidden sm:inline">{{ $inactiveUsers }}</span>
+      </p>
+      <span class="hidden sm:inline-block font-label text-label-sm bg-warning-container text-on-warning-container px-gutter-sm py-gutter-xs rounded-full">Ditangguhkan</span>
     </div>
   </article>
 </section>
 
 <!-- Data User CRUD Card -->
-<section aria-label="Daftar akun pengelola" class="bg-light-surface-card border border-light-outline rounded-md flex flex-col">
-  <div class="p-gutter-md border-b border-light-outline flex flex-col gap-gutter-sm">
-    <div class="flex flex-wrap items-center gap-gutter-xs" role="group" aria-label="Filter peran user">
-      <button type="button" data-role="Semua" class="role-chip whitespace-nowrap px-gutter-md py-gutter-xs rounded-full font-label text-label-sm bg-light-primary text-light-on-primary">Semua Role</button>
-      @foreach($roles as $role)
-        <button type="button" data-role="{{ $role }}" class="role-chip whitespace-nowrap px-gutter-md py-gutter-xs rounded-full font-label text-label-sm bg-light-surface-variant text-light-on-surface-variant hover:text-light-on-surface">{{ $role }}</button>
-      @endforeach
-    </div>
-
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-sm pt-gutter-xs border-t border-light-outline/60">
-      <div class="relative flex items-center flex-1 sm:max-w-sm">
+<section aria-label="Daftar akun pengelola" class="flex flex-col gap-gutter-sm md:gap-0 md:bg-light-surface-card md:border md:border-light-outline md:rounded-md">
+  <div class="md:p-gutter-md md:border-b md:border-light-outline flex flex-col lg:flex-col-reverse gap-gutter-sm">
+    <div class="flex items-center gap-gutter-xs md:gap-gutter-sm">
+      <div class="relative flex items-center flex-1 min-w-0 lg:max-w-sm">
         <label for="search-input" class="sr-only">Cari nama, NIP, email, atau cabang</label>
         <span aria-hidden="true" class="material-symbols-outlined text-title-md text-light-on-surface-variant absolute left-3 pointer-events-none">search</span>
         <input id="search-input" type="search" autocomplete="off" placeholder="Cari nama, NIP, atau cabang..." class="w-full rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface placeholder:text-light-on-surface-variant font-body text-body-md pl-10 pr-gutter-md py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary">
       </div>
 
-      <div class="flex items-center gap-gutter-sm">
-        <select id="status-filter" autocomplete="off" aria-label="Filter status akun" class="shrink-0 rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-body text-body-md pl-gutter-md pr-10 py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary">
-          <option value="Semua">Semua Status</option>
-          <option value="Aktif">Aktif</option>
-          <option value="Nonaktif">Nonaktif</option>
-        </select>
+      <select id="status-filter" autocomplete="off" aria-label="Filter status akun" class="shrink-0 rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-body text-body-md pl-gutter-sm md:pl-gutter-md pr-8 md:pr-10 py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+        <option value="Semua">Semua Status</option>
+        <option value="Aktif">Aktif</option>
+        <option value="Nonaktif">Nonaktif</option>
+      </select>
 
-        <button type="button" onclick="openCreateUser()" class="lg:hidden shrink-0 inline-flex items-center justify-center gap-gutter-xs bg-light-primary text-light-on-primary hover:opacity-90 px-gutter-md py-gutter-xs rounded font-label text-label-lg whitespace-nowrap">
-          <span class="material-symbols-outlined text-title-md" aria-hidden="true">person_add</span>
-          <span>Tambah User</span>
-        </button>
-      </div>
+      <button type="button" onclick="openCreateUser()" class="hidden md:inline-flex lg:hidden shrink-0 items-center justify-center gap-gutter-xs bg-light-primary text-light-on-primary hover:opacity-90 px-gutter-md py-gutter-xs rounded font-label text-label-sm whitespace-nowrap">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">person_add</span>
+        <span>Tambah User</span>
+      </button>
+    </div>
+
+    <div class="flex items-center gap-gutter-xs overflow-x-auto pb-gutter-xs md:pb-0 md:flex-wrap" role="group" aria-label="Filter peran user">
+      <button type="button" data-role="Semua" class="role-chip shrink-0 whitespace-nowrap px-gutter-md py-gutter-xs rounded-full font-label text-label-sm bg-light-primary text-light-on-primary">Semua Role</button>
+      @foreach($roles as $role)
+        <button type="button" data-role="{{ $role }}" class="role-chip shrink-0 whitespace-nowrap px-gutter-md py-gutter-xs rounded-full font-label text-label-sm bg-light-surface-card md:bg-light-surface-variant border border-light-outline md:border-0 text-light-on-surface-variant hover:text-light-on-surface">{{ $role }}</button>
+      @endforeach
     </div>
   </div>
 
@@ -108,9 +132,12 @@
       <thead class="bg-light-surface-variant border-b border-light-outline">
         <tr>
           <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant"><span class="font-label text-label-sm">NIP &amp; Nama User</span></th>
-          <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant"><span class="font-label text-label-sm">Role Akses</span></th>
-          <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant"><span class="font-label text-label-sm">Penempatan Cabang</span></th>
-          <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant"><span class="font-label text-label-sm">Login Terakhir</span></th>
+          <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant">
+            <span class="font-label text-label-sm lg:hidden">Role &amp; Cabang</span>
+            <span class="font-label text-label-sm hidden lg:inline">Role Akses</span>
+          </th>
+          <th scope="col" class="hidden lg:table-cell px-gutter-md py-gutter-sm text-light-on-surface-variant"><span class="font-label text-label-sm">Penempatan Cabang</span></th>
+          <th scope="col" class="hidden lg:table-cell px-gutter-md py-gutter-sm text-light-on-surface-variant"><span class="font-label text-label-sm">Login Terakhir</span></th>
           <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant"><span class="font-label text-label-sm">Status</span></th>
           <th scope="col" class="px-gutter-md py-gutter-sm text-right text-light-on-surface-variant"><span class="font-label text-label-sm">Aksi</span></th>
         </tr>
@@ -120,9 +147,9 @@
   </div>
 
   <!-- Mobile Card Stack -->
-  <div id="user-mobile-list" class="md:hidden p-gutter-md flex flex-col gap-gutter-sm"></div>
+  <div id="user-mobile-list" class="md:hidden flex flex-col gap-gutter-sm"></div>
 
-  <div class="px-gutter-md py-gutter-sm border-t border-light-outline flex flex-wrap items-center justify-between gap-gutter-sm text-light-on-surface-variant">
+  <div class="bg-light-surface-card border border-light-outline rounded-md px-gutter-md py-gutter-sm md:bg-transparent md:border-0 md:border-t md:rounded-none flex flex-wrap items-center justify-between gap-gutter-sm text-light-on-surface-variant">
     <span id="table-count" class="font-body text-body-sm tabular-nums">Menampilkan {{ $totalUsers }} dari {{ $totalUsers }} user</span>
     <nav id="table-pagination" aria-label="Paginasi data user" class="flex flex-wrap items-center gap-gutter-xs"></nav>
   </div>
@@ -279,9 +306,14 @@
             <span class="font-body text-body-sm text-light-on-surface-variant">${escapeHtml(u.email)}</span>
           </div>
         </td>
-        <td class="px-gutter-md py-gutter-md"><span class="inline-block whitespace-nowrap font-label text-label-sm ${roleBadge(u.role)} px-gutter-sm py-gutter-xs rounded-full">${escapeHtml(u.role)}</span></td>
-        <td class="px-gutter-md py-gutter-md"><span class="font-body text-body-md text-light-on-surface">${escapeHtml(u.branch)}</span></td>
-        <td class="px-gutter-md py-gutter-md whitespace-nowrap"><span class="font-body text-body-sm text-light-on-surface-variant">${escapeHtml(u.lastLogin)}</span></td>
+        <td class="px-gutter-md py-gutter-md">
+          <div class="flex flex-col items-start gap-gutter-xs">
+            <span class="inline-block whitespace-nowrap font-label text-label-sm ${roleBadge(u.role)} px-gutter-sm py-gutter-xs rounded-full">${escapeHtml(u.role)}</span>
+            <span class="lg:hidden font-body text-body-sm text-light-on-surface-variant">${escapeHtml(u.branch)}</span>
+          </div>
+        </td>
+        <td class="hidden lg:table-cell px-gutter-md py-gutter-md"><span class="font-body text-body-md text-light-on-surface">${escapeHtml(u.branch)}</span></td>
+        <td class="hidden lg:table-cell px-gutter-md py-gutter-md whitespace-nowrap"><span class="font-body text-body-sm text-light-on-surface-variant">${escapeHtml(u.lastLogin)}</span></td>
         <td class="px-gutter-md py-gutter-md"><span class="inline-block whitespace-nowrap font-label text-label-sm ${statusBadge(u.status)} px-gutter-sm py-gutter-xs rounded-full">${escapeHtml(u.status)}</span></td>
         <td class="px-gutter-md py-gutter-md text-right">
           <div class="inline-flex items-center gap-gutter-xs">
@@ -298,28 +330,26 @@
       tbody.appendChild(tr);
 
       const card = document.createElement('article');
-      card.className = 'bg-light-surface border border-light-outline rounded-md p-gutter-md flex flex-col gap-gutter-sm';
+      card.className = 'bg-light-surface-card border border-light-outline rounded-md p-gutter-md flex flex-col gap-gutter-sm';
       card.innerHTML = `
         <header class="flex items-start justify-between gap-gutter-sm">
-          <div class="flex flex-col gap-gutter-xs min-w-0">
-            <span class="font-mono text-mono-sm text-light-on-surface-variant">${escapeHtml(u.nip)}</span>
+          <div class="flex flex-col min-w-0">
+            <span class="font-mono text-mono-sm text-light-on-surface-variant truncate">${escapeHtml(u.nip)} • ${escapeHtml(u.role)}</span>
             <h3 class="font-title text-title-md text-light-on-surface truncate">${escapeHtml(u.name)}</h3>
-            <span class="font-body text-body-sm text-light-on-surface-variant truncate">${escapeHtml(u.email)}</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant truncate">${escapeHtml(u.branch)}</span>
           </div>
           <span class="font-label text-label-sm ${statusBadge(u.status)} px-gutter-sm py-gutter-xs rounded-full shrink-0">${escapeHtml(u.status)}</span>
         </header>
-        <div class="flex flex-wrap items-center justify-between gap-gutter-xs pt-gutter-xs border-t border-light-outline">
-          <span class="font-label text-label-sm ${roleBadge(u.role)} px-gutter-sm py-gutter-xs rounded-full">${escapeHtml(u.role)}</span>
-          <span class="font-body text-body-sm text-light-on-surface-variant">${escapeHtml(u.branch)}</span>
-        </div>
-        <footer class="flex items-center justify-end gap-gutter-xs pt-gutter-xs">
+        <footer class="flex items-center justify-between gap-gutter-xs pt-gutter-xs border-t border-light-outline">
+          <div class="flex items-center gap-gutter-xs">
+            <button type="button" onclick="editUser('${escapeHtml(u.nip)}')" aria-label="Edit ${escapeHtml(u.nip)}" class="p-gutter-xs rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface-variant hover:text-light-on-surface"><span class="material-symbols-outlined text-body-md">edit</span></button>
+            <button type="button" onclick="askDelete('${escapeHtml(u.nip)}')" aria-label="Hapus ${escapeHtml(u.nip)}" class="p-gutter-xs rounded bg-error-container text-on-error-container"><span class="material-symbols-outlined text-body-md">delete</span></button>
+          </div>
           <form method="POST" action="${baseUserUrl}/${encodeURIComponent(u.nip)}/toggle" class="inline">
             <input type="hidden" name="_token" value="${csrfToken}">
             <input type="hidden" name="_method" value="PATCH">
             <button type="submit" class="px-gutter-sm py-gutter-xs rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-label text-label-sm">${u.status === 'Aktif' ? 'Nonaktifkan' : 'Aktifkan'}</button>
           </form>
-          <button type="button" onclick="editUser('${escapeHtml(u.nip)}')" class="px-gutter-sm py-gutter-xs rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-label text-label-sm">Ubah</button>
-          <button type="button" onclick="askDelete('${escapeHtml(u.nip)}')" class="px-gutter-sm py-gutter-xs rounded bg-error-container text-on-error-container font-label text-label-sm">Hapus</button>
         </footer>
       `;
       mobileList.appendChild(card);
@@ -376,8 +406,8 @@
       currentPage = 1;
       document.querySelectorAll('.role-chip').forEach(b => {
         b.className = b.dataset.role === activeRole
-          ? 'role-chip whitespace-nowrap px-gutter-md py-gutter-xs rounded-full font-label text-label-sm bg-light-primary text-light-on-primary'
-          : 'role-chip whitespace-nowrap px-gutter-md py-gutter-xs rounded-full font-label text-label-sm bg-light-surface-variant text-light-on-surface-variant hover:text-light-on-surface';
+          ? 'role-chip shrink-0 whitespace-nowrap px-gutter-md py-gutter-xs rounded-full font-label text-label-sm bg-light-primary text-light-on-primary'
+          : 'role-chip shrink-0 whitespace-nowrap px-gutter-md py-gutter-xs rounded-full font-label text-label-sm bg-light-surface-card md:bg-light-surface-variant border border-light-outline md:border-0 text-light-on-surface-variant hover:text-light-on-surface';
       });
       render();
     });

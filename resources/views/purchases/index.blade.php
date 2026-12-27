@@ -24,84 +24,105 @@
 @endphp
 
 <!-- 4 KPI Cards -->
-<section aria-label="Ringkasan pembelian dan stok" class="grid grid-cols-2 lg:grid-cols-4 gap-gutter-sm lg:gap-gutter-md items-stretch">
-  <article class="h-full bg-light-surface-card text-light-on-surface-card border border-light-outline rounded-md p-gutter-sm lg:p-gutter-md flex flex-col justify-between gap-gutter-sm">
+<section aria-label="Ringkasan pembelian dan stok" class="grid grid-cols-2 lg:grid-cols-4 gap-gutter-sm sm:gap-gutter-md items-stretch">
+  <article class="h-full bg-light-surface-card text-light-on-surface-card border border-light-outline rounded-md p-gutter-sm sm:p-gutter-md flex flex-col justify-between gap-gutter-xs sm:gap-gutter-sm">
     <header class="flex items-center justify-between gap-gutter-sm">
-      <h2 class="font-label text-label-sm text-light-on-surface-variant">Nilai Pembelian (Batch)</h2>
+      <h2 class="font-label text-label-sm text-light-on-surface-variant">
+        <span class="sm:hidden">Nilai Pembelian</span>
+        <span class="hidden sm:inline">Nilai Pembelian (Batch)</span>
+      </h2>
       <span class="hidden sm:inline-flex w-8 h-8 rounded bg-erafone-red-tint text-on-erafone-red-tint items-center justify-center shrink-0">
         <span class="material-symbols-outlined text-title-md" aria-hidden="true">shopping_bag</span>
       </span>
     </header>
     <div class="flex flex-wrap items-baseline justify-between gap-gutter-sm">
-      <p class="font-headline text-headline-md lg:text-headline-lg text-light-on-surface tabular-nums">{{ ErafoneRepository::formatRupiahShort($totalValue) }}</p>
-      <span class="font-label text-label-sm bg-light-surface-variant text-light-on-surface-variant px-gutter-sm py-gutter-xs rounded-full shrink-0">{{ $totalSku }} SKU</span>
+      <p class="font-headline text-headline-md sm:text-headline-lg text-light-on-surface tabular-nums">{{ ErafoneRepository::formatRupiahShort($totalValue) }}</p>
+      <span class="hidden sm:inline-block font-label text-label-sm bg-light-surface-variant text-light-on-surface-variant px-gutter-sm py-gutter-xs rounded-full shrink-0">{{ $totalSku }} SKU</span>
     </div>
-    <span class="hidden sm:block font-body text-body-sm text-light-on-surface-variant">Rekap 30H: {{ ErafoneRepository::formatRupiahShort($purchase30dValue) }} ({{ $poCount }} PO)</span>
+    <span class="font-label text-label-xs sm:font-body sm:text-body-sm text-light-on-surface-variant">
+      <span class="sm:hidden">{{ $totalSku }} SKU • 30H: {{ ErafoneRepository::formatRupiahShort($purchase30dValue) }}</span>
+      <span class="hidden sm:inline">Rekap 30H: {{ ErafoneRepository::formatRupiahShort($purchase30dValue) }} ({{ $poCount }} PO)</span>
+    </span>
   </article>
 
-  <article class="h-full bg-light-surface-card text-light-on-surface-card border border-light-outline rounded-md p-gutter-sm lg:p-gutter-md flex flex-col justify-between gap-gutter-sm">
+  <article class="h-full bg-light-surface-card text-light-on-surface-card border border-light-outline rounded-md p-gutter-sm sm:p-gutter-md flex flex-col justify-between gap-gutter-xs sm:gap-gutter-sm">
     <header class="flex items-center justify-between gap-gutter-sm">
-      <h2 class="font-label text-label-sm text-light-on-surface-variant">Total Unit Masuk</h2>
-      <span class="hidden sm:inline-flex w-8 h-8 rounded bg-success-container text-on-success-container items-center justify-center">
+      <h2 class="font-label text-label-sm text-light-on-surface-variant">
+        <span class="sm:hidden">Total Unit</span>
+        <span class="hidden sm:inline">Total Unit Masuk</span>
+      </h2>
+      <span class="hidden sm:inline-flex w-8 h-8 rounded bg-success-container text-on-success-container items-center justify-center shrink-0">
         <span class="material-symbols-outlined text-title-md" aria-hidden="true">inventory_2</span>
       </span>
     </header>
     <div class="flex flex-wrap items-baseline justify-between gap-gutter-sm">
-      <p class="font-headline text-headline-md lg:text-headline-lg text-light-on-surface tabular-nums">{{ number_format($totalStock) }}</p>
-      <span class="font-label text-label-sm bg-success-container text-on-success-container px-gutter-sm py-gutter-xs rounded-full">Gudang Pusat</span>
+      <p class="font-headline text-headline-md sm:text-headline-lg text-light-on-surface tabular-nums">{{ number_format($totalStock) }}</p>
+      <span class="hidden sm:inline-block font-label text-label-sm bg-success-container text-on-success-container px-gutter-sm py-gutter-xs rounded-full">Gudang Pusat</span>
     </div>
   </article>
 
-  <article class="h-full bg-light-surface-card text-light-on-surface-card border border-light-outline rounded-md p-gutter-sm lg:p-gutter-md flex flex-col justify-between gap-gutter-sm">
+  <article class="h-full bg-light-surface-card text-light-on-surface-card border border-light-outline rounded-md p-gutter-sm sm:p-gutter-md flex flex-col justify-between gap-gutter-xs sm:gap-gutter-sm">
     <header class="flex items-center justify-between gap-gutter-sm">
-      <h2 class="font-label text-label-sm text-light-on-surface-variant">Perlu Restock PO</h2>
-      <span class="hidden sm:inline-flex w-8 h-8 rounded bg-warning-container text-on-warning-container items-center justify-center">
+      <h2 class="font-label text-label-sm text-light-on-surface-variant">
+        <span class="sm:hidden">Perlu Restock</span>
+        <span class="hidden sm:inline">Perlu Restock PO</span>
+      </h2>
+      <span class="hidden sm:inline-flex w-8 h-8 rounded bg-warning-container text-on-warning-container items-center justify-center shrink-0">
         <span class="material-symbols-outlined text-title-md" aria-hidden="true">warning</span>
       </span>
     </header>
     <div class="flex flex-wrap items-baseline justify-between gap-gutter-sm">
-      <p class="font-headline text-headline-md lg:text-headline-lg text-warning tabular-nums">{{ $lowStockCount }}</p>
-      <span class="font-label text-label-sm bg-warning-container text-on-warning-container px-gutter-sm py-gutter-xs rounded-full">&lt; 10 unit</span>
+      <p class="font-headline text-headline-md sm:text-headline-lg text-warning tabular-nums">
+        <span class="sm:hidden">{{ $lowStockCount }} SKU</span>
+        <span class="hidden sm:inline">{{ $lowStockCount }}</span>
+      </p>
+      <span class="hidden sm:inline-block font-label text-label-sm bg-warning-container text-on-warning-container px-gutter-sm py-gutter-xs rounded-full">&lt; 10 unit</span>
     </div>
   </article>
 
-  <article class="h-full bg-light-surface-card text-light-on-surface-card border border-light-outline rounded-md p-gutter-sm lg:p-gutter-md flex flex-col justify-between gap-gutter-sm">
+  <article class="h-full bg-light-surface-card text-light-on-surface-card border border-light-outline rounded-md p-gutter-sm sm:p-gutter-md flex flex-col justify-between gap-gutter-xs sm:gap-gutter-sm">
     <header class="flex items-center justify-between gap-gutter-sm">
-      <h2 class="font-label text-label-sm text-light-on-surface-variant">Batch IMEI Terdaftar</h2>
-      <span class="hidden sm:inline-flex w-8 h-8 rounded bg-light-surface-variant text-light-on-surface items-center justify-center">
+      <h2 class="font-label text-label-sm text-light-on-surface-variant">
+        <span class="sm:hidden">IMEI Terdaftar</span>
+        <span class="hidden sm:inline">Batch IMEI Terdaftar</span>
+      </h2>
+      <span class="hidden sm:inline-flex w-8 h-8 rounded bg-light-surface-variant text-light-on-surface items-center justify-center shrink-0">
         <span class="material-symbols-outlined text-title-md" aria-hidden="true">qr_code_scanner</span>
       </span>
     </header>
     <div class="flex flex-wrap items-baseline justify-between gap-gutter-sm">
-      <p class="font-headline text-headline-md lg:text-headline-lg text-light-on-surface tabular-nums">{{ $imeiSyncedCount }}</p>
-      <span class="font-label text-label-sm bg-light-surface-variant text-light-on-surface-variant px-gutter-sm py-gutter-xs rounded-full">PO Resmi</span>
+      <p class="font-headline text-headline-md sm:text-headline-lg text-light-on-surface tabular-nums">
+        <span class="sm:hidden">{{ $imeiSyncedCount }} Batch</span>
+        <span class="hidden sm:inline">{{ $imeiSyncedCount }}</span>
+      </p>
+      <span class="hidden sm:inline-block font-label text-label-sm bg-light-surface-variant text-light-on-surface-variant px-gutter-sm py-gutter-xs rounded-full">PO Resmi</span>
     </div>
   </article>
 </section>
 
 <!-- CRUD Table / Card List -->
-<section aria-label="Daftar pembelian stok Erafone" class="bg-light-surface-card border border-light-outline rounded-md flex flex-col">
-  <div class="p-gutter-md border-b border-light-outline flex flex-col lg:flex-row lg:items-center lg:justify-between gap-gutter-md">
-    <div class="flex flex-wrap items-center gap-gutter-xs" role="group" aria-label="Filter merek">
-      <button type="button" data-brand="Semua" class="brand-chip px-gutter-md py-gutter-xs rounded-full font-label text-label-sm bg-light-primary text-light-on-primary transition-colors duration-state-change">Semua</button>
-      @foreach(['Apple', 'Samsung', 'OPPO', 'Xiaomi', 'vivo'] as $brand)
-        <button type="button" data-brand="{{ $brand }}" class="brand-chip px-gutter-md py-gutter-xs rounded-full font-label text-label-sm bg-light-surface-variant text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">{{ $brand }}</button>
-      @endforeach
-    </div>
-
-    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-gutter-sm">
-      <div class="relative flex items-center sm:w-72">
+<section aria-label="Daftar pembelian stok Erafone" class="flex flex-col gap-gutter-sm md:gap-0 md:bg-light-surface-card md:border md:border-light-outline md:rounded-md">
+  <div class="md:p-gutter-md md:border-b md:border-light-outline flex flex-col lg:flex-row-reverse lg:items-center lg:justify-between gap-gutter-sm lg:gap-gutter-md">
+    <div class="flex items-center gap-gutter-xs md:gap-gutter-sm">
+      <div class="relative flex items-center flex-1 min-w-0 lg:w-72">
         <label for="search-input" class="sr-only">Cari unit HP atau kode SKU</label>
         <span aria-hidden="true" class="material-symbols-outlined text-title-md text-light-on-surface-variant absolute left-3 pointer-events-none">search</span>
         <input id="search-input" type="search" autocomplete="off" placeholder="Cari unit HP, SKU, atau pemasok..." class="w-full rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface placeholder:text-light-on-surface-variant font-body text-body-md pl-10 pr-gutter-md py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary">
       </div>
 
-      <select id="status-filter" autocomplete="off" aria-label="Filter status stok" class="rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-body text-body-md pl-gutter-md pr-10 py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+      <select id="status-filter" autocomplete="off" aria-label="Filter status stok" class="shrink-0 rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-body text-body-md pl-gutter-sm md:pl-gutter-md pr-8 md:pr-10 py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary">
         <option value="Semua">Semua Status</option>
         <option value="Tersedia">Tersedia</option>
         <option value="Menipis">Stok Menipis</option>
         <option value="Habis">Habis</option>
       </select>
+    </div>
+
+    <div class="flex items-center gap-gutter-xs overflow-x-auto pb-gutter-xs md:pb-0 md:flex-wrap" role="group" aria-label="Filter merek">
+      <button type="button" data-brand="Semua" class="brand-chip shrink-0 whitespace-nowrap px-gutter-md py-gutter-xs rounded-full font-label text-label-sm bg-light-primary text-light-on-primary transition-colors duration-state-change">Semua</button>
+      @foreach(['Apple', 'Samsung', 'OPPO', 'Xiaomi', 'vivo'] as $brand)
+        <button type="button" data-brand="{{ $brand }}" class="brand-chip shrink-0 whitespace-nowrap px-gutter-md py-gutter-xs rounded-full font-label text-label-sm bg-light-surface-card md:bg-light-surface-variant border border-light-outline md:border-0 text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">{{ $brand }}</button>
+      @endforeach
     </div>
   </div>
 
@@ -110,11 +131,20 @@
     <table class="w-full text-left border-collapse">
       <thead class="bg-light-surface-variant border-b border-light-outline">
         <tr>
-          <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant"><span class="font-label text-label-sm">Unit HP &amp; SKU</span></th>
-          <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant"><span class="font-label text-label-sm">Distributor</span></th>
+          <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant">
+            <span class="font-label text-label-sm lg:hidden">Unit &amp; Pemasok</span>
+            <span class="font-label text-label-sm hidden lg:inline">Unit HP &amp; SKU</span>
+          </th>
+          <th scope="col" class="hidden lg:table-cell px-gutter-md py-gutter-sm text-light-on-surface-variant"><span class="font-label text-label-sm">Distributor</span></th>
           <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant"><span class="font-label text-label-sm">Harga Beli</span></th>
-          <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant"><span class="font-label text-label-sm">Stok Masuk</span></th>
-          <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant"><span class="font-label text-label-sm">Status &amp; IMEI</span></th>
+          <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant">
+            <span class="font-label text-label-sm lg:hidden">Stok</span>
+            <span class="font-label text-label-sm hidden lg:inline">Stok Masuk</span>
+          </th>
+          <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant">
+            <span class="font-label text-label-sm lg:hidden">Status</span>
+            <span class="font-label text-label-sm hidden lg:inline">Status &amp; IMEI</span>
+          </th>
           <th scope="col" class="px-gutter-md py-gutter-sm text-right text-light-on-surface-variant"><span class="font-label text-label-sm">Aksi</span></th>
         </tr>
       </thead>
@@ -123,15 +153,15 @@
   </div>
 
   <!-- Mobile Card Stack -->
-  <div id="mobile-card-list" class="md:hidden p-gutter-md flex flex-col gap-gutter-sm"></div>
+  <div id="mobile-card-list" class="md:hidden flex flex-col gap-gutter-sm"></div>
 
-  <div id="empty-state" hidden class="p-gutter-xl text-center flex flex-col items-center gap-gutter-sm">
+  <div id="empty-state" hidden class="bg-light-surface-card border border-light-outline rounded-md md:border-0 md:rounded-none p-gutter-xl text-center flex flex-col items-center gap-gutter-sm">
     <span class="material-symbols-outlined text-display-md text-light-on-surface-variant" aria-hidden="true">inventory_2</span>
     <p class="font-title text-title-md text-light-on-surface">Tidak ada data pembelian yang cocok</p>
     <p class="font-body text-body-sm text-light-on-surface-variant">Coba ubah kata kunci pencarian atau pilih filter merek lain.</p>
   </div>
 
-  <div class="px-gutter-md py-gutter-sm border-t border-light-outline flex flex-wrap items-center justify-between gap-gutter-sm text-light-on-surface-variant">
+  <div class="bg-light-surface-card border border-light-outline rounded-md px-gutter-md py-gutter-sm md:bg-transparent md:border-0 md:border-t md:rounded-none flex flex-wrap items-center justify-between gap-gutter-sm text-light-on-surface-variant">
     <span id="table-count" class="font-body text-body-sm tabular-nums">Menampilkan {{ $totalSku }} batch</span>
     <nav id="table-pagination" aria-label="Paginasi data pembelian" class="flex flex-wrap items-center gap-gutter-xs"></nav>
   </div>
@@ -294,21 +324,22 @@
         <td class="px-gutter-md py-gutter-md">
           <div class="flex flex-col gap-gutter-xs">
             <span class="font-label text-label-lg text-light-on-surface">${escapeHtml(p.name)}</span>
-            <span class="font-mono text-mono-sm text-light-on-surface-variant">${escapeHtml(p.sku)}</span>
+            <span class="hidden lg:inline font-mono text-mono-sm text-light-on-surface-variant">${escapeHtml(p.sku)}</span>
+            <span class="lg:hidden font-mono text-mono-sm text-light-on-surface-variant">${escapeHtml(p.supplier)} • ${escapeHtml(p.sku)}</span>
           </div>
         </td>
-        <td class="px-gutter-md py-gutter-md">
+        <td class="hidden lg:table-cell px-gutter-md py-gutter-md">
           <div class="flex flex-col gap-gutter-xs">
             <span class="font-body text-body-md text-light-on-surface">${escapeHtml(p.supplier)}</span>
             <span class="font-body text-body-sm text-light-on-surface-variant">${escapeHtml(p.brand)}</span>
           </div>
         </td>
-        <td class="px-gutter-md py-gutter-md tabular-nums"><span class="font-label text-label-lg text-light-on-surface">${formatRupiah(p.buy_price)}</span></td>
-        <td class="px-gutter-md py-gutter-md tabular-nums"><span class="font-label text-label-lg text-light-on-surface">${Number(p.stock)} unit</span></td>
+        <td class="px-gutter-md py-gutter-md tabular-nums"><span class="font-label text-label-lg text-light-on-surface whitespace-nowrap">${formatRupiah(p.buy_price)}</span></td>
+        <td class="px-gutter-md py-gutter-md tabular-nums"><span class="font-label text-label-lg text-light-on-surface whitespace-nowrap">${Number(p.stock)} unit</span></td>
         <td class="px-gutter-md py-gutter-md">
-          <div class="flex flex-wrap items-center gap-gutter-xs">
-            <span class="font-label text-label-sm ${status.cls} px-gutter-sm py-gutter-xs rounded-full">${status.label}</span>
-            ${p.imei_synced ? '<span class="font-label text-label-sm bg-light-surface-variant text-light-on-surface-variant px-gutter-sm py-gutter-xs rounded-full">IMEI Terdaftar</span>' : ''}
+          <div class="flex flex-col lg:flex-row lg:flex-wrap items-start lg:items-center gap-gutter-xs">
+            <span class="font-label text-label-sm ${status.cls} px-gutter-sm py-gutter-xs rounded-full whitespace-nowrap">${status.label}</span>
+            ${p.imei_synced ? '<span class="font-label text-label-sm bg-light-surface-variant text-light-on-surface-variant px-gutter-sm py-gutter-xs rounded-full whitespace-nowrap">IMEI Terdaftar</span>' : ''}
           </div>
         </td>
         <td class="px-gutter-md py-gutter-md text-right">
@@ -321,35 +352,39 @@
       tbody.appendChild(tr);
 
       const card = document.createElement('article');
-      card.className = 'bg-light-surface border border-light-outline rounded-md p-gutter-md flex flex-col gap-gutter-md';
+      card.className = 'bg-light-surface-card border border-light-outline rounded-md p-gutter-md flex flex-col gap-gutter-sm';
       card.innerHTML = `
         <header class="flex items-start justify-between gap-gutter-sm">
-          <div class="flex flex-col gap-gutter-xs min-w-0">
-            <span class="font-mono text-mono-sm text-light-on-surface-variant">${escapeHtml(p.sku)}</span>
-            <h3 class="font-title text-title-md text-light-on-surface">${escapeHtml(p.name)}</h3>
-            <span class="font-body text-body-sm text-light-on-surface-variant">${escapeHtml(p.supplier)} • ${escapeHtml(p.brand)}</span>
+          <div class="flex flex-col min-w-0">
+            <span class="font-mono text-mono-sm text-light-on-surface-variant truncate">${escapeHtml(p.sku)} • ${escapeHtml(p.supplier)}</span>
+            <h3 class="font-title text-title-md text-light-on-surface truncate">${escapeHtml(p.name)}</h3>
           </div>
           <span class="font-label text-label-sm ${status.cls} px-gutter-sm py-gutter-xs rounded-full shrink-0">${status.label}</span>
         </header>
-        <div class="grid grid-cols-2 gap-gutter-sm pt-gutter-sm border-t border-light-outline">
-          <div class="flex flex-col">
+        <div class="bg-light-surface rounded px-gutter-sm py-gutter-xs flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between gap-gutter-sm">
             <span class="font-body text-body-sm text-light-on-surface-variant">Harga Beli</span>
             <span class="font-label text-label-lg text-light-on-surface tabular-nums">${formatRupiah(p.buy_price)}</span>
           </div>
-          <div class="flex flex-col">
-            <span class="font-body text-body-sm text-light-on-surface-variant">Stok Gudang</span>
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span class="font-body text-body-sm text-light-on-surface-variant">Stok Masuk</span>
             <span class="font-label text-label-lg text-light-on-surface tabular-nums">${Number(p.stock)} unit</span>
           </div>
         </div>
-        <footer class="flex items-center justify-end gap-gutter-sm pt-gutter-xs">
-          <button type="button" onclick="openEdit('${escapeHtml(p.sku)}')" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-label text-label-sm">
-            <span class="material-symbols-outlined text-body-md" aria-hidden="true">edit</span>
-            <span>Ubah</span>
-          </button>
-          <button type="button" onclick="openDelete('${escapeHtml(p.sku)}')" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-error-container text-on-error-container font-label text-label-sm">
-            <span class="material-symbols-outlined text-body-md" aria-hidden="true">delete</span>
-            <span>Hapus</span>
-          </button>
+        <footer class="flex items-center justify-between gap-gutter-xs pt-gutter-xs border-t border-light-outline">
+          <div>
+            ${p.imei_synced ? '<span class="font-label text-label-xs bg-light-surface-variant text-light-on-surface-variant px-gutter-sm py-gutter-xs rounded-full">IMEI Terdaftar</span>' : ''}
+          </div>
+          <div class="flex items-center gap-gutter-xs">
+            <button type="button" onclick="openEdit('${escapeHtml(p.sku)}')" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-label text-label-sm">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">edit</span>
+              <span>Ubah</span>
+            </button>
+            <button type="button" onclick="openDelete('${escapeHtml(p.sku)}')" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-error-container text-on-error-container font-label text-label-sm">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">delete</span>
+              <span>Hapus</span>
+            </button>
+          </div>
         </footer>
       `;
       mobileList.appendChild(card);
@@ -409,8 +444,8 @@
       currentPage = 1;
       document.querySelectorAll('.brand-chip').forEach(b => {
         b.className = b.dataset.brand === activeBrand
-          ? 'brand-chip px-gutter-md py-gutter-xs rounded-full font-label text-label-sm bg-light-primary text-light-on-primary transition-colors duration-state-change'
-          : 'brand-chip px-gutter-md py-gutter-xs rounded-full font-label text-label-sm bg-light-surface-variant text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change';
+          ? 'brand-chip shrink-0 whitespace-nowrap px-gutter-md py-gutter-xs rounded-full font-label text-label-sm bg-light-primary text-light-on-primary transition-colors duration-state-change'
+          : 'brand-chip shrink-0 whitespace-nowrap px-gutter-md py-gutter-xs rounded-full font-label text-label-sm bg-light-surface-card md:bg-light-surface-variant border border-light-outline md:border-0 text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change';
       });
       render();
     });

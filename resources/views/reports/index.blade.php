@@ -15,6 +15,28 @@
   </a>
 @endsection
 
+@section('tablet-title-action')
+  <a href="{{ route('laporan.exportExcel', ['range' => $range]) }}" class="inline-flex items-center justify-center gap-gutter-xs border border-light-outline-strong bg-light-surface-card text-light-on-surface hover:bg-light-surface-variant px-gutter-md py-gutter-xs rounded font-label text-label-sm whitespace-nowrap">
+    <span class="material-symbols-outlined text-body-md text-success" aria-hidden="true">table_view</span>
+    <span>Export Excel</span>
+  </a>
+  <a href="{{ route('laporan.exportPdf', ['range' => $range]) }}" class="inline-flex items-center justify-center gap-gutter-xs border border-light-outline-strong bg-light-surface-card text-light-on-surface hover:bg-light-surface-variant px-gutter-md py-gutter-xs rounded font-label text-label-sm whitespace-nowrap">
+    <span class="material-symbols-outlined text-body-md text-light-primary" aria-hidden="true">picture_as_pdf</span>
+    <span>Export PDF</span>
+  </a>
+@endsection
+
+@section('mobile-action-row')
+  <a href="{{ route('laporan.exportExcel', ['range' => $range]) }}" class="inline-flex items-center justify-center gap-gutter-xs border border-light-outline-strong bg-light-surface-card text-light-on-surface px-gutter-md py-gutter-xs rounded font-label text-label-sm whitespace-nowrap">
+    <span class="material-symbols-outlined text-body-md text-success" aria-hidden="true">table_view</span>
+    <span>Export Excel</span>
+  </a>
+  <a href="{{ route('laporan.exportPdf', ['range' => $range]) }}" class="inline-flex items-center justify-center gap-gutter-xs border border-light-outline-strong bg-light-surface-card text-light-on-surface px-gutter-md py-gutter-xs rounded font-label text-label-sm whitespace-nowrap">
+    <span class="material-symbols-outlined text-body-md text-light-primary" aria-hidden="true">picture_as_pdf</span>
+    <span>Export PDF</span>
+  </a>
+@endsection
+
 @section('header-actions')
   <a href="{{ route('laporan.exportExcel', ['range' => $range]) }}" class="shrink-0 inline-flex items-center justify-center gap-gutter-xs border border-light-outline-strong bg-light-surface-card text-light-on-surface hover:bg-light-surface-variant transition-colors duration-state-change px-gutter-md py-gutter-sm rounded font-label text-label-lg whitespace-nowrap">
     <span class="material-symbols-outlined text-title-md text-success" aria-hidden="true">table_view</span>
@@ -32,101 +54,129 @@
 @endphp
 
 <!-- 4 KPI Cards (Otomatis dari Penjualan & Pembelian) -->
-<section aria-label="Ringkasan laporan otomatis" class="grid grid-cols-2 lg:grid-cols-4 gap-gutter-sm lg:gap-gutter-md items-stretch">
-  <article class="h-full bg-light-surface-card border border-light-outline rounded-md p-gutter-sm lg:p-gutter-md flex flex-col justify-between gap-gutter-sm">
+<section aria-label="Ringkasan laporan otomatis" class="grid grid-cols-2 lg:grid-cols-4 gap-gutter-sm sm:gap-gutter-md items-stretch">
+  <article class="h-full bg-light-surface-card border border-light-outline rounded-md p-gutter-sm sm:p-gutter-md flex flex-col justify-between gap-gutter-xs sm:gap-gutter-sm">
     <header class="flex items-center justify-between gap-gutter-sm">
-      <h2 class="font-label text-label-sm text-light-on-surface-variant truncate">Total Penjualan</h2>
+      <h2 class="font-label text-label-sm text-light-on-surface-variant truncate">
+        <span class="sm:hidden">Penjualan</span>
+        <span class="hidden sm:inline">Total Penjualan</span>
+      </h2>
       <span class="hidden sm:inline-flex w-8 h-8 rounded bg-success-container text-on-success-container items-center justify-center shrink-0"><span class="material-symbols-outlined text-title-md">payments</span></span>
     </header>
     <div class="flex flex-wrap items-baseline justify-between gap-gutter-sm">
-      <p class="font-headline text-headline-md lg:text-headline-lg text-success tabular-nums whitespace-nowrap">{{ ErafoneRepository::formatRupiahShort($salesTotal) }}</p>
-      <span class="font-label text-label-sm bg-success-container text-on-success-container px-gutter-sm py-gutter-xs rounded-full whitespace-nowrap">{{ $badge }}</span>
+      <p class="font-headline text-headline-md sm:text-headline-lg text-success tabular-nums whitespace-nowrap">{{ ErafoneRepository::formatRupiahShort($salesTotal) }}</p>
+      <span class="hidden sm:inline-block font-label text-label-sm bg-success-container text-on-success-container px-gutter-sm py-gutter-xs rounded-full whitespace-nowrap">{{ $badge }}</span>
     </div>
-    <p class="hidden sm:block font-body text-body-sm text-light-on-surface-variant">Otomatis • {{ $salesUnits }} transaksi POS</p>
+    <p class="font-label text-label-xs sm:font-body sm:text-body-sm text-light-on-surface-variant">
+      <span class="sm:hidden">{{ $salesUnits }} trx POS</span>
+      <span class="hidden sm:inline">Otomatis • {{ $salesUnits }} transaksi POS</span>
+    </p>
   </article>
 
-  <article class="h-full bg-light-surface-card border border-light-outline rounded-md p-gutter-sm lg:p-gutter-md flex flex-col justify-between gap-gutter-sm">
+  <article class="h-full bg-light-surface-card border border-light-outline rounded-md p-gutter-sm sm:p-gutter-md flex flex-col justify-between gap-gutter-xs sm:gap-gutter-sm">
     <header class="flex items-center justify-between gap-gutter-sm">
-      <h2 class="font-label text-label-sm text-light-on-surface-variant truncate">Total Pembelian</h2>
+      <h2 class="font-label text-label-sm text-light-on-surface-variant truncate">
+        <span class="sm:hidden">Pembelian</span>
+        <span class="hidden sm:inline">Total Pembelian</span>
+      </h2>
       <span class="hidden sm:inline-flex w-8 h-8 rounded bg-erafone-red-tint text-on-erafone-red-tint items-center justify-center shrink-0"><span class="material-symbols-outlined text-title-md">shopping_bag</span></span>
     </header>
     <div class="flex flex-wrap items-baseline justify-between gap-gutter-sm">
-      <p class="font-headline text-headline-md lg:text-headline-lg text-light-on-surface tabular-nums whitespace-nowrap">{{ ErafoneRepository::formatRupiahShort($purchaseTotal) }}</p>
-      <span class="font-label text-label-sm bg-light-surface-variant text-light-on-surface-variant px-gutter-sm py-gutter-xs rounded-full whitespace-nowrap">Restock</span>
+      <p class="font-headline text-headline-md sm:text-headline-lg text-light-on-surface tabular-nums whitespace-nowrap">{{ ErafoneRepository::formatRupiahShort($purchaseTotal) }}</p>
+      <span class="hidden sm:inline-block font-label text-label-sm bg-light-surface-variant text-light-on-surface-variant px-gutter-sm py-gutter-xs rounded-full whitespace-nowrap">Restock</span>
     </div>
-    <p class="hidden sm:block font-body text-body-sm text-light-on-surface-variant">Otomatis • {{ $purchaseCount }} PO distributor</p>
+    <p class="font-label text-label-xs sm:font-body sm:text-body-sm text-light-on-surface-variant">
+      <span class="sm:hidden">{{ $purchaseCount }} PO masuk</span>
+      <span class="hidden sm:inline">Otomatis • {{ $purchaseCount }} PO distributor</span>
+    </p>
   </article>
 
-  <article class="h-full bg-light-surface-card border border-light-outline rounded-md p-gutter-sm lg:p-gutter-md flex flex-col justify-between gap-gutter-sm">
+  <article class="h-full bg-light-surface-card border border-light-outline rounded-md p-gutter-sm sm:p-gutter-md flex flex-col justify-between gap-gutter-xs sm:gap-gutter-sm">
     <header class="flex items-center justify-between gap-gutter-sm">
-      <h2 class="font-label text-label-sm text-light-on-surface-variant truncate">Keuntungan Bersih</h2>
+      <h2 class="font-label text-label-sm text-light-on-surface-variant truncate">
+        <span class="sm:hidden">Keuntungan</span>
+        <span class="hidden sm:inline">Keuntungan Bersih</span>
+      </h2>
       <span class="hidden sm:inline-flex w-8 h-8 rounded bg-erafone-yellow text-on-erafone-yellow items-center justify-center shrink-0"><span class="material-symbols-outlined text-title-md">trending_up</span></span>
     </header>
     <div class="flex flex-wrap items-baseline justify-between gap-gutter-sm">
-      <p class="font-headline text-headline-md lg:text-headline-lg text-light-on-surface tabular-nums whitespace-nowrap">{{ ($profitTotal < 0 ? '-' : '') . ErafoneRepository::formatRupiahShort(abs($profitTotal)) }}</p>
-      <span class="font-label text-label-sm {{ $profitTotal >= 0 ? 'bg-success-container text-on-success-container' : 'bg-warning-container text-on-warning-container' }} px-gutter-sm py-gutter-xs rounded-full whitespace-nowrap">{{ str_replace('.', ',', (string) $profitPct) }}% laba</span>
+      <p class="font-headline text-headline-md sm:text-headline-lg text-light-on-surface tabular-nums whitespace-nowrap">{{ ($profitTotal < 0 ? '-' : '') . ErafoneRepository::formatRupiahShort(abs($profitTotal)) }}</p>
+      <span class="hidden sm:inline-block font-label text-label-sm {{ $profitTotal >= 0 ? 'bg-success-container text-on-success-container' : 'bg-warning-container text-on-warning-container' }} px-gutter-sm py-gutter-xs rounded-full whitespace-nowrap">{{ str_replace('.', ',', (string) $profitPct) }}% laba</span>
     </div>
-    <p class="hidden sm:block font-body text-body-sm text-light-on-surface-variant">Penjualan - Pembelian - Rugi</p>
+    <p class="font-label text-label-xs sm:font-body sm:text-body-sm">
+      <span class="sm:hidden {{ $profitTotal >= 0 ? 'text-success' : 'text-warning' }}">Laba {{ str_replace('.', ',', (string) $profitPct) }}%</span>
+      <span class="hidden sm:inline text-light-on-surface-variant">Penjualan - Pembelian - Rugi</span>
+    </p>
   </article>
 
-  <article class="h-full bg-light-surface-card border border-light-outline rounded-md p-gutter-sm lg:p-gutter-md flex flex-col justify-between gap-gutter-sm">
+  <article class="h-full bg-light-surface-card border border-light-outline rounded-md p-gutter-sm sm:p-gutter-md flex flex-col justify-between gap-gutter-xs sm:gap-gutter-sm">
     <header class="flex items-center justify-between gap-gutter-sm">
       <h2 class="font-label text-label-sm text-light-on-surface-variant truncate">Kerugian &amp; Retur</h2>
       <span class="hidden sm:inline-flex w-8 h-8 rounded bg-erafone-red-tint text-on-erafone-red-tint items-center justify-center shrink-0"><span class="material-symbols-outlined text-title-md">trending_down</span></span>
     </header>
     <div class="flex flex-wrap items-baseline justify-between gap-gutter-sm">
-      <p class="font-headline text-headline-md lg:text-headline-lg text-error tabular-nums whitespace-nowrap">{{ ErafoneRepository::formatRupiahShort($lossTotal) }}</p>
-      <span class="font-label text-label-sm bg-warning-container text-on-warning-container px-gutter-sm py-gutter-xs rounded-full whitespace-nowrap">{{ str_replace('.', ',', (string) $lossPct) }}% omzet</span>
+      <p class="font-headline text-headline-md sm:text-headline-lg text-error tabular-nums whitespace-nowrap">{{ ErafoneRepository::formatRupiahShort($lossTotal) }}</p>
+      <span class="hidden sm:inline-block font-label text-label-sm bg-warning-container text-on-warning-container px-gutter-sm py-gutter-xs rounded-full whitespace-nowrap">{{ str_replace('.', ',', (string) $lossPct) }}% omzet</span>
     </div>
-    <p class="hidden sm:block font-body text-body-sm text-light-on-surface-variant">{{ $lossUnits }} unit retur &amp; selisih stok</p>
+    <p class="font-label text-label-xs sm:font-body sm:text-body-sm text-light-on-surface-variant">
+      <span class="sm:hidden">{{ $lossUnits }} unit retur</span>
+      <span class="hidden sm:inline">{{ $lossUnits }} unit retur &amp; selisih stok</span>
+    </p>
   </article>
 </section>
 
 <!-- Synchronized Chart.js Trend Summary -->
-<section aria-label="Tren penjualan dan pembelian" class="bg-light-surface-card border border-light-outline rounded-md p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-md">
+<section aria-label="Tren penjualan dan pembelian" class="bg-light-surface-card border border-light-outline rounded-md p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-sm sm:gap-gutter-md">
   <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
     <div class="flex flex-col gap-gutter-xs">
-      <h2 class="font-title text-title-md text-light-on-surface">Tren Penjualan vs Pembelian</h2>
-      <p class="font-body text-body-sm text-light-on-surface-variant">Sinkron dengan metrik Dashboard • Perbandingan unit terjual &amp; restock distributor</p>
+      <h2 class="font-title text-title-md text-light-on-surface">
+        <span class="sm:hidden">Tren Penjualan</span>
+        <span class="hidden sm:inline">Tren Penjualan vs Pembelian</span>
+      </h2>
+      <p class="hidden sm:block font-body text-body-sm text-light-on-surface-variant">Sinkron dengan metrik Dashboard • Perbandingan unit terjual &amp; restock distributor</p>
     </div>
-    <div class="flex flex-wrap items-center gap-gutter-md">
-      <div class="flex items-center gap-gutter-sm">
+    <div class="flex flex-wrap items-center gap-gutter-sm sm:gap-gutter-md">
+      <div class="hidden sm:flex items-center gap-gutter-sm">
         <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-on-surface-variant"><span class="w-2.5 h-2.5 rounded-sm bg-erafone-red"></span>Penjualan</span>
         <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-on-surface-variant"><span class="w-2.5 h-2.5 rounded-sm bg-light-outline-strong"></span>Pembelian</span>
       </div>
       <div class="inline-flex items-center bg-light-surface-variant p-gutter-xs rounded" role="group" aria-label="Rentang waktu laporan">
-        <a href="{{ route('laporan.index', ['range' => '7d']) }}" class="px-gutter-md py-gutter-xs rounded font-label text-label-sm {{ $range === '7d' ? 'bg-light-surface-card text-light-on-surface' : 'text-light-on-surface-variant' }}">7 Hari</a>
-        <a href="{{ route('laporan.index', ['range' => '30d']) }}" class="px-gutter-md py-gutter-xs rounded font-label text-label-sm {{ $range === '30d' ? 'bg-light-surface-card text-light-on-surface' : 'text-light-on-surface-variant' }}">30 Hari</a>
+        <a href="{{ route('laporan.index', ['range' => '7d']) }}" class="px-gutter-sm sm:px-gutter-md py-gutter-xs rounded font-label text-label-sm {{ $range === '7d' ? 'bg-light-surface-card text-light-on-surface' : 'text-light-on-surface-variant' }}">7 Hari</a>
+        <a href="{{ route('laporan.index', ['range' => '30d']) }}" class="px-gutter-sm sm:px-gutter-md py-gutter-xs rounded font-label text-label-sm {{ $range === '30d' ? 'bg-light-surface-card text-light-on-surface' : 'text-light-on-surface-variant' }}">30 Hari</a>
       </div>
     </div>
   </header>
-  <div class="relative w-full h-52">
+  <div class="flex sm:hidden items-center justify-end gap-gutter-sm">
+    <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-on-surface-variant"><span class="w-2 h-2 rounded-sm bg-erafone-red"></span>Penjualan</span>
+    <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-on-surface-variant"><span class="w-2 h-2 rounded-sm bg-light-outline-strong"></span>Pembelian</span>
+  </div>
+  <div class="relative w-full h-40 sm:h-52">
     <canvas id="report-chart" aria-label="Grafik tren penjualan dan pembelian"></canvas>
   </div>
 </section>
 
 <!-- Laporan Otomatis Table Card -->
-<section aria-label="Daftar laporan otomatis" class="bg-light-surface-card border border-light-outline rounded-md flex flex-col">
-  <div class="p-gutter-md border-b border-light-outline flex flex-col lg:flex-row lg:items-center lg:justify-between gap-gutter-md">
-    <div class="flex flex-wrap items-center gap-gutter-xs" role="group" aria-label="Filter kategori laporan">
-      <button type="button" data-cat="Semua" class="cat-chip whitespace-nowrap px-gutter-md py-gutter-xs rounded-full font-label text-label-sm bg-light-primary text-light-on-primary">Semua</button>
-      <button type="button" data-cat="Penjualan" class="cat-chip whitespace-nowrap px-gutter-md py-gutter-xs rounded-full font-label text-label-sm bg-light-surface-variant text-light-on-surface-variant hover:text-light-on-surface">Penjualan</button>
-      <button type="button" data-cat="Pembelian" class="cat-chip whitespace-nowrap px-gutter-md py-gutter-xs rounded-full font-label text-label-sm bg-light-surface-variant text-light-on-surface-variant hover:text-light-on-surface">Pembelian</button>
-      <button type="button" data-cat="Laba &amp; Rugi" class="cat-chip whitespace-nowrap px-gutter-md py-gutter-xs rounded-full font-label text-label-sm bg-light-surface-variant text-light-on-surface-variant hover:text-light-on-surface">Laba &amp; Rugi</button>
-    </div>
-
-    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-gutter-sm">
-      <div class="relative flex items-center sm:w-64">
+<section aria-label="Daftar laporan otomatis" class="flex flex-col gap-gutter-sm md:gap-0 md:bg-light-surface-card md:border md:border-light-outline md:rounded-md">
+  <div class="md:p-gutter-md md:border-b md:border-light-outline flex flex-col lg:flex-row-reverse lg:items-center lg:justify-between gap-gutter-sm lg:gap-gutter-md">
+    <div class="flex items-center gap-gutter-xs md:gap-gutter-sm">
+      <div class="relative flex items-center flex-1 min-w-0 lg:w-64">
         <label for="search-input" class="sr-only">Cari kode, sumber laporan, atau cabang</label>
         <span aria-hidden="true" class="material-symbols-outlined text-title-md text-light-on-surface-variant absolute left-3 pointer-events-none">search</span>
         <input id="search-input" type="search" autocomplete="off" placeholder="Cari sumber atau cabang..." class="w-full rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface placeholder:text-light-on-surface-variant font-body text-body-md pl-10 pr-gutter-md py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary">
       </div>
 
-      <select id="status-filter" autocomplete="off" aria-label="Filter status sinkronisasi" class="rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-body text-body-md pl-gutter-md pr-10 py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+      <select id="status-filter" autocomplete="off" aria-label="Filter status sinkronisasi" class="shrink-0 rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-body text-body-md pl-gutter-sm md:pl-gutter-md pr-8 md:pr-10 py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary">
         <option value="Semua">Semua Status</option>
         <option value="Tersinkron">Tersinkron</option>
         <option value="Perlu Tinjau">Perlu Tinjau</option>
       </select>
+    </div>
+
+    <div class="flex items-center gap-gutter-xs overflow-x-auto pb-gutter-xs md:pb-0 md:flex-wrap" role="group" aria-label="Filter kategori laporan">
+      <button type="button" data-cat="Semua" class="cat-chip shrink-0 whitespace-nowrap px-gutter-md py-gutter-xs rounded-full font-label text-label-sm bg-light-primary text-light-on-primary">Semua</button>
+      <button type="button" data-cat="Penjualan" class="cat-chip shrink-0 whitespace-nowrap px-gutter-md py-gutter-xs rounded-full font-label text-label-sm bg-light-surface-card md:bg-light-surface-variant border border-light-outline md:border-0 text-light-on-surface-variant hover:text-light-on-surface">Penjualan</button>
+      <button type="button" data-cat="Pembelian" class="cat-chip shrink-0 whitespace-nowrap px-gutter-md py-gutter-xs rounded-full font-label text-label-sm bg-light-surface-card md:bg-light-surface-variant border border-light-outline md:border-0 text-light-on-surface-variant hover:text-light-on-surface">Pembelian</button>
+      <button type="button" data-cat="Laba &amp; Rugi" class="cat-chip shrink-0 whitespace-nowrap px-gutter-md py-gutter-xs rounded-full font-label text-label-sm bg-light-surface-card md:bg-light-surface-variant border border-light-outline md:border-0 text-light-on-surface-variant hover:text-light-on-surface">Laba &amp; Rugi</button>
     </div>
   </div>
 
@@ -135,11 +185,20 @@
     <table class="w-full text-left border-collapse">
       <thead class="bg-light-surface-variant border-b border-light-outline">
         <tr>
-          <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant"><span class="font-label text-label-sm">Kode &amp; Sumber Otomatis</span></th>
-          <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant"><span class="font-label text-label-sm">Kategori &amp; Cabang</span></th>
-          <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant"><span class="font-label text-label-sm">Periode</span></th>
-          <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant"><span class="font-label text-label-sm">Nilai / Dampak</span></th>
-          <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant"><span class="font-label text-label-sm">Status Sinkron</span></th>
+          <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant">
+            <span class="font-label text-label-sm lg:hidden">Kode &amp; Sumber</span>
+            <span class="font-label text-label-sm hidden lg:inline">Kode &amp; Sumber Otomatis</span>
+          </th>
+          <th scope="col" class="hidden lg:table-cell px-gutter-md py-gutter-sm text-light-on-surface-variant"><span class="font-label text-label-sm">Kategori &amp; Cabang</span></th>
+          <th scope="col" class="hidden lg:table-cell px-gutter-md py-gutter-sm text-light-on-surface-variant"><span class="font-label text-label-sm">Periode</span></th>
+          <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant">
+            <span class="font-label text-label-sm lg:hidden">Periode &amp; Nilai</span>
+            <span class="font-label text-label-sm hidden lg:inline">Nilai / Dampak</span>
+          </th>
+          <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant">
+            <span class="font-label text-label-sm lg:hidden">Status</span>
+            <span class="font-label text-label-sm hidden lg:inline">Status Sinkron</span>
+          </th>
           <th scope="col" class="px-gutter-md py-gutter-sm text-right text-light-on-surface-variant"><span class="font-label text-label-sm">Aksi</span></th>
         </tr>
       </thead>
@@ -148,9 +207,9 @@
   </div>
 
   <!-- Mobile Card Stack -->
-  <div id="report-mobile-list" class="md:hidden p-gutter-md flex flex-col gap-gutter-sm"></div>
+  <div id="report-mobile-list" class="md:hidden flex flex-col gap-gutter-sm"></div>
 
-  <div class="px-gutter-md py-gutter-sm border-t border-light-outline flex flex-wrap items-center justify-between gap-gutter-sm text-light-on-surface-variant">
+  <div class="bg-light-surface-card border border-light-outline rounded-md px-gutter-md py-gutter-sm md:bg-transparent md:border-0 md:border-t md:rounded-none flex flex-wrap items-center justify-between gap-gutter-sm text-light-on-surface-variant">
     <span id="table-count" class="font-body text-body-sm tabular-nums">Menampilkan {{ count($reports) }} rekap otomatis</span>
     <nav id="table-pagination" aria-label="Paginasi data laporan" class="flex flex-wrap items-center gap-gutter-xs"></nav>
   </div>
@@ -287,16 +346,22 @@
           <div class="flex flex-col gap-gutter-xs">
             <span class="font-mono text-mono-sm text-light-primary">${escapeHtml(r.code)}</span>
             <span class="font-label text-label-lg text-light-on-surface">${escapeHtml(r.title)}</span>
+            <span class="lg:hidden font-body text-body-sm text-light-on-surface-variant">${escapeHtml(r.branch)}</span>
           </div>
         </td>
-        <td class="px-gutter-md py-gutter-md">
+        <td class="hidden lg:table-cell px-gutter-md py-gutter-md">
           <div class="flex flex-col items-start gap-gutter-xs">
             <span class="inline-block whitespace-nowrap font-label text-label-sm ${catBadge(r.category)} px-gutter-sm py-gutter-xs rounded-full">${escapeHtml(r.category)}</span>
             <span class="font-body text-body-sm text-light-on-surface-variant">${escapeHtml(r.branch)}</span>
           </div>
         </td>
-        <td class="px-gutter-md py-gutter-md whitespace-nowrap"><span class="font-body text-body-md text-light-on-surface">${escapeHtml(r.period)}</span></td>
-        <td class="px-gutter-md py-gutter-md whitespace-nowrap"><span class="font-label text-label-lg text-light-on-surface tabular-nums">${escapeHtml(r.amount)}</span></td>
+        <td class="hidden lg:table-cell px-gutter-md py-gutter-md whitespace-nowrap"><span class="font-body text-body-md text-light-on-surface">${escapeHtml(r.period)}</span></td>
+        <td class="px-gutter-md py-gutter-md whitespace-nowrap">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-lg lg:text-label-lg text-light-on-surface tabular-nums">${escapeHtml(r.amount)}</span>
+            <span class="lg:hidden font-body text-body-sm text-light-on-surface-variant">${escapeHtml(r.period)}</span>
+          </div>
+        </td>
         <td class="px-gutter-md py-gutter-md"><span class="inline-block whitespace-nowrap font-label text-label-sm ${statusBadge(r.status)} px-gutter-sm py-gutter-xs rounded-full">${escapeHtml(r.status)}</span></td>
         <td class="px-gutter-md py-gutter-md text-right">
           <button type="button" onclick="openPreview(${r.id})" class="whitespace-nowrap inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-outline-strong text-light-on-surface font-label text-label-sm hover:bg-light-surface-variant">
@@ -312,27 +377,31 @@
       tbody.appendChild(tr);
 
       const card = document.createElement('article');
-      card.className = 'bg-light-surface border border-light-outline rounded-md p-gutter-md flex flex-col gap-gutter-sm';
+      card.className = 'bg-light-surface-card border border-light-outline rounded-md p-gutter-md flex flex-col gap-gutter-sm cursor-pointer';
       card.innerHTML = `
         <header class="flex items-start justify-between gap-gutter-sm">
-          <div class="flex flex-col gap-gutter-xs min-w-0">
+          <div class="flex flex-col min-w-0">
             <span class="font-mono text-mono-sm text-light-primary">${escapeHtml(r.code)}</span>
             <h3 class="font-title text-title-md text-light-on-surface">${escapeHtml(r.title)}</h3>
           </div>
           <span class="font-label text-label-sm ${statusBadge(r.status)} px-gutter-sm py-gutter-xs rounded-full shrink-0">${escapeHtml(r.status)}</span>
         </header>
-        <div class="flex items-center justify-between pt-gutter-xs border-t border-light-outline">
-          <span class="font-label text-label-sm ${catBadge(r.category)} px-gutter-sm py-gutter-xs rounded-full">${escapeHtml(r.category)}</span>
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-body text-body-sm text-light-on-surface-variant">${escapeHtml(r.category)} • ${escapeHtml(r.branch)}</span>
           <span class="font-label text-label-lg text-light-on-surface tabular-nums">${escapeHtml(r.amount)}</span>
         </div>
-        <footer class="flex items-center justify-between pt-gutter-xs">
-          <span class="font-body text-body-sm text-light-on-surface-variant">${escapeHtml(r.period)}</span>
-          <button type="button" onclick="openPreview(${r.id})" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-label text-label-sm">
+        <footer class="flex items-center justify-between pt-gutter-xs border-t border-light-outline gap-gutter-sm">
+          <span class="font-body text-body-sm text-light-on-surface-variant truncate">${escapeHtml(r.period)}</span>
+          <button type="button" onclick="openPreview(${r.id})" class="whitespace-nowrap inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-label text-label-sm">
             <span class="material-symbols-outlined text-body-md text-light-primary" aria-hidden="true">picture_as_pdf</span>
-            <span>Pratinjau PDF</span>
+            <span>PDF</span>
           </button>
         </footer>
       `;
+      card.addEventListener('click', (e) => {
+        if (e.target.closest('button')) return;
+        openPreview(r.id);
+      });
       mobileList.appendChild(card);
     });
   }
@@ -346,8 +415,8 @@
       currentPage = 1;
       document.querySelectorAll('.cat-chip').forEach(b => {
         b.className = b.dataset.cat === activeCat
-          ? 'cat-chip whitespace-nowrap px-gutter-md py-gutter-xs rounded-full font-label text-label-sm bg-light-primary text-light-on-primary'
-          : 'cat-chip whitespace-nowrap px-gutter-md py-gutter-xs rounded-full font-label text-label-sm bg-light-surface-variant text-light-on-surface-variant hover:text-light-on-surface';
+          ? 'cat-chip shrink-0 whitespace-nowrap px-gutter-md py-gutter-xs rounded-full font-label text-label-sm bg-light-primary text-light-on-primary'
+          : 'cat-chip shrink-0 whitespace-nowrap px-gutter-md py-gutter-xs rounded-full font-label text-label-sm bg-light-surface-card md:bg-light-surface-variant border border-light-outline md:border-0 text-light-on-surface-variant hover:text-light-on-surface';
       });
       render();
     });

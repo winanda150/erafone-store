@@ -30,78 +30,105 @@
 @endphp
 
 <!-- 4 KPI Cards -->
-<section aria-label="Ringkasan penjualan" class="grid grid-cols-2 lg:grid-cols-4 gap-gutter-sm lg:gap-gutter-md items-stretch">
-  <article class="h-full bg-light-surface-card border border-light-outline rounded-md p-gutter-sm lg:p-gutter-md flex flex-col justify-between gap-gutter-sm">
+<section aria-label="Ringkasan penjualan" class="grid grid-cols-2 lg:grid-cols-4 gap-gutter-sm sm:gap-gutter-md items-stretch">
+  <article class="h-full bg-light-surface-card border border-light-outline rounded-md p-gutter-sm sm:p-gutter-md flex flex-col justify-between gap-gutter-xs sm:gap-gutter-sm">
     <header class="flex items-center justify-between gap-gutter-sm">
-      <h2 class="font-label text-label-sm text-light-on-surface-variant">Nilai Penjualan (Shift)</h2>
+      <h2 class="font-label text-label-sm text-light-on-surface-variant">
+        <span class="sm:hidden">Nilai Penjualan</span>
+        <span class="hidden sm:inline">Nilai Penjualan (Shift)</span>
+      </h2>
       <span class="hidden sm:inline-flex w-8 h-8 rounded bg-erafone-red-tint text-on-erafone-red-tint items-center justify-center shrink-0"><span class="material-symbols-outlined text-title-md">receipt_long</span></span>
     </header>
     <div class="flex flex-wrap items-baseline justify-between gap-gutter-sm">
-      <p class="font-headline text-headline-md lg:text-headline-lg text-light-on-surface tabular-nums">{{ ErafoneRepository::formatRupiahShort($totalValue) }}</p>
-      <span class="font-label text-label-sm bg-light-surface-variant text-light-on-surface-variant px-gutter-sm py-gutter-xs rounded-full shrink-0">{{ $totalInvoices }} inv</span>
+      <p class="font-headline text-headline-md sm:text-headline-lg text-light-on-surface tabular-nums">{{ ErafoneRepository::formatRupiahShort($totalValue) }}</p>
+      <span class="hidden sm:inline-block font-label text-label-sm bg-light-surface-variant text-light-on-surface-variant px-gutter-sm py-gutter-xs rounded-full shrink-0">{{ $totalInvoices }} inv</span>
     </div>
-    <span class="hidden sm:block font-body text-body-sm text-light-on-surface-variant">Rekap 30H: {{ ErafoneRepository::formatRupiahShort($rekap30Value) }} ({{ $rekap30Units }} trx)</span>
+    <span class="font-label text-label-xs sm:font-body sm:text-body-sm text-light-on-surface-variant">
+      <span class="sm:hidden">30H: {{ ErafoneRepository::formatRupiahShort($rekap30Value) }}</span>
+      <span class="hidden sm:inline">Rekap 30H: {{ ErafoneRepository::formatRupiahShort($rekap30Value) }} ({{ $rekap30Units }} trx)</span>
+    </span>
   </article>
 
-  <article class="h-full bg-light-surface-card border border-light-outline rounded-md p-gutter-sm lg:p-gutter-md flex flex-col justify-between gap-gutter-sm">
+  <article class="h-full bg-light-surface-card border border-light-outline rounded-md p-gutter-sm sm:p-gutter-md flex flex-col justify-between gap-gutter-xs sm:gap-gutter-sm">
     <header class="flex items-center justify-between gap-gutter-sm">
       <h2 class="font-label text-label-sm text-light-on-surface-variant">Pembayaran Lunas</h2>
       <span class="hidden sm:inline-flex w-8 h-8 rounded bg-success-container text-on-success-container items-center justify-center shrink-0"><span class="material-symbols-outlined text-title-md">check_circle</span></span>
     </header>
     <div class="flex flex-wrap items-baseline justify-between gap-gutter-sm">
-      <p class="font-headline text-headline-md lg:text-headline-lg text-success tabular-nums">{{ $lunasCount }}</p>
-      <span class="font-label text-label-sm bg-success-container text-on-success-container px-gutter-sm py-gutter-xs rounded-full shrink-0">{{ ErafoneRepository::formatRupiahShort($lunasValue) }}</span>
+      <p class="font-headline text-headline-md sm:text-headline-lg text-success tabular-nums">
+        <span class="sm:hidden">{{ $lunasCount }} lunas</span>
+        <span class="hidden sm:inline">{{ $lunasCount }}</span>
+      </p>
+      <span class="hidden sm:inline-block font-label text-label-sm bg-success-container text-on-success-container px-gutter-sm py-gutter-xs rounded-full shrink-0">{{ ErafoneRepository::formatRupiahShort($lunasValue) }}</span>
     </div>
-    <span class="hidden sm:block font-body text-body-sm text-light-on-surface-variant">Masuk omzet terverifikasi</span>
+    <span class="font-label text-label-xs sm:font-body sm:text-body-sm">
+      <span class="sm:hidden text-success tabular-nums">{{ ErafoneRepository::formatRupiahShort($lunasValue) }}</span>
+      <span class="hidden sm:inline text-light-on-surface-variant">Masuk omzet terverifikasi</span>
+    </span>
   </article>
 
-  <article class="h-full bg-light-surface-card border border-light-outline rounded-md p-gutter-sm lg:p-gutter-md flex flex-col justify-between gap-gutter-sm">
+  <article class="h-full bg-light-surface-card border border-light-outline rounded-md p-gutter-sm sm:p-gutter-md flex flex-col justify-between gap-gutter-xs sm:gap-gutter-sm">
     <header class="flex items-center justify-between gap-gutter-sm">
-      <h2 class="font-label text-label-sm text-light-on-surface-variant">Menunggu Pelunasan</h2>
+      <h2 class="font-label text-label-sm text-light-on-surface-variant">
+        <span class="sm:hidden">Menunggu Lunas</span>
+        <span class="hidden sm:inline">Menunggu Pelunasan</span>
+      </h2>
       <span class="hidden sm:inline-flex w-8 h-8 rounded bg-warning-container text-on-warning-container items-center justify-center shrink-0"><span class="material-symbols-outlined text-title-md">schedule</span></span>
     </header>
     <div class="flex flex-wrap items-baseline justify-between gap-gutter-sm">
-      <p class="font-headline text-headline-md lg:text-headline-lg text-warning tabular-nums">{{ $waitingCount }}</p>
-      <span class="font-label text-label-sm bg-erafone-yellow text-on-erafone-yellow px-gutter-sm py-gutter-xs rounded-full shrink-0">{{ ErafoneRepository::formatRupiahShort($waitingValue) }}</span>
+      <p class="font-headline text-headline-md sm:text-headline-lg text-warning tabular-nums">
+        <span class="sm:hidden">{{ $waitingCount }} inv</span>
+        <span class="hidden sm:inline">{{ $waitingCount }}</span>
+      </p>
+      <span class="hidden sm:inline-block font-label text-label-sm bg-erafone-yellow text-on-erafone-yellow px-gutter-sm py-gutter-xs rounded-full shrink-0">{{ ErafoneRepository::formatRupiahShort($waitingValue) }}</span>
     </div>
-    <span class="hidden sm:block font-body text-body-sm text-light-on-surface-variant">Piutang cicilan &amp; konfirmasi</span>
+    <span class="font-label text-label-xs sm:font-body sm:text-body-sm">
+      <span class="sm:hidden text-warning tabular-nums">{{ ErafoneRepository::formatRupiahShort($waitingValue) }}</span>
+      <span class="hidden sm:inline text-light-on-surface-variant">Piutang cicilan &amp; konfirmasi</span>
+    </span>
   </article>
 
-  <article class="h-full bg-light-surface-card border border-light-outline rounded-md p-gutter-sm lg:p-gutter-md flex flex-col justify-between gap-gutter-sm">
+  <article class="h-full bg-light-surface-card border border-light-outline rounded-md p-gutter-sm sm:p-gutter-md flex flex-col justify-between gap-gutter-xs sm:gap-gutter-sm">
     <header class="flex items-center justify-between gap-gutter-sm">
       <h2 class="font-label text-label-sm text-light-on-surface-variant">Unit IMEI Keluar</h2>
       <span class="hidden sm:inline-flex w-8 h-8 rounded bg-light-surface-variant text-light-on-surface items-center justify-center shrink-0"><span class="material-symbols-outlined text-title-md">smartphone</span></span>
     </header>
     <div class="flex flex-wrap items-baseline justify-between gap-gutter-sm">
-      <p class="font-headline text-headline-md lg:text-headline-lg text-light-on-surface tabular-nums">{{ $totalUnits }}</p>
-      <span class="font-label text-label-sm bg-light-surface-variant text-light-on-surface-variant px-gutter-sm py-gutter-xs rounded-full shrink-0">Sinkron</span>
+      <p class="font-headline text-headline-md sm:text-headline-lg text-light-on-surface tabular-nums">
+        <span class="sm:hidden">{{ $totalUnits }} unit</span>
+        <span class="hidden sm:inline">{{ $totalUnits }}</span>
+      </p>
+      <span class="hidden sm:inline-block font-label text-label-sm bg-light-surface-variant text-light-on-surface-variant px-gutter-sm py-gutter-xs rounded-full shrink-0">Sinkron</span>
     </div>
-    <span class="hidden sm:block font-body text-body-sm text-light-on-surface-variant">{{ count($availableImeis) }} IMEI siap jual • Anti double-selling</span>
+    <span class="font-label text-label-xs sm:font-body sm:text-body-sm text-light-on-surface-variant">
+      <span class="sm:hidden">Sinkron Laporan</span>
+      <span class="hidden sm:inline">{{ count($availableImeis) }} IMEI siap jual • Anti double-selling</span>
+    </span>
   </article>
 </section>
 
 <!-- Sales Table Card -->
-<section aria-label="Daftar transaksi penjualan Erafone" class="bg-light-surface-card border border-light-outline rounded-md flex flex-col">
-  <div class="p-gutter-md border-b border-light-outline flex flex-col lg:flex-row lg:items-center lg:justify-between gap-gutter-md">
-    <div class="flex flex-wrap items-center gap-gutter-xs" role="group" aria-label="Filter metode pembayaran">
-      <button type="button" data-method="Semua" class="method-chip px-gutter-md py-gutter-xs rounded-full font-label text-label-sm bg-light-primary text-light-on-primary">Semua</button>
-      <button type="button" data-method="Tunai / QRIS" class="method-chip px-gutter-md py-gutter-xs rounded-full font-label text-label-sm bg-light-surface-variant text-light-on-surface-variant">Tunai / QRIS</button>
-      <button type="button" data-method="Kartu Kredit" class="method-chip px-gutter-md py-gutter-xs rounded-full font-label text-label-sm bg-light-surface-variant text-light-on-surface-variant">Kartu Kredit</button>
-      <button type="button" data-method="Cicilan 0%" class="method-chip px-gutter-md py-gutter-xs rounded-full font-label text-label-sm bg-light-surface-variant text-light-on-surface-variant">Cicilan 0%</button>
-    </div>
-
-    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-gutter-sm">
-      <div class="relative flex items-center sm:w-72">
+<section aria-label="Daftar transaksi penjualan Erafone" class="flex flex-col gap-gutter-sm md:gap-0 md:bg-light-surface-card md:border md:border-light-outline md:rounded-md">
+  <div class="md:p-gutter-md md:border-b md:border-light-outline flex flex-col lg:flex-row-reverse lg:items-center lg:justify-between gap-gutter-sm lg:gap-gutter-md">
+    <div class="flex items-center gap-gutter-xs md:gap-gutter-sm">
+      <div class="relative flex items-center flex-1 min-w-0 lg:w-72">
         <label for="search-input" class="sr-only">Cari nomor invoice atau pelanggan</label>
         <span aria-hidden="true" class="material-symbols-outlined text-title-md text-light-on-surface-variant absolute left-3 pointer-events-none">search</span>
         <input id="search-input" type="search" autocomplete="off" placeholder="Cari invoice, pelanggan, IMEI..." class="w-full rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface placeholder:text-light-on-surface-variant font-body text-body-md pl-10 pr-gutter-md py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary">
       </div>
 
-      <select id="status-filter" autocomplete="off" aria-label="Filter status pembayaran" class="rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-body text-body-md pl-gutter-md pr-10 py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+      <select id="status-filter" autocomplete="off" aria-label="Filter status pembayaran" class="shrink-0 rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-body text-body-md pl-gutter-sm md:pl-gutter-md pr-8 md:pr-10 py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary">
         <option value="Semua">Semua Status</option>
         <option value="Lunas">Lunas</option>
         <option value="Menunggu">Menunggu</option>
       </select>
+    </div>
+
+    <div class="flex items-center gap-gutter-xs overflow-x-auto pb-gutter-xs md:pb-0 md:flex-wrap" role="group" aria-label="Filter metode pembayaran">
+      <button type="button" data-method="Semua" class="method-chip shrink-0 whitespace-nowrap px-gutter-md py-gutter-xs rounded-full font-label text-label-sm bg-light-primary text-light-on-primary">Semua</button>
+      <button type="button" data-method="Tunai / QRIS" class="method-chip shrink-0 whitespace-nowrap px-gutter-md py-gutter-xs rounded-full font-label text-label-sm bg-light-surface-card md:bg-light-surface-variant border border-light-outline md:border-0 text-light-on-surface-variant">Tunai / QRIS</button>
+      <button type="button" data-method="Kartu Kredit" class="method-chip shrink-0 whitespace-nowrap px-gutter-md py-gutter-xs rounded-full font-label text-label-sm bg-light-surface-card md:bg-light-surface-variant border border-light-outline md:border-0 text-light-on-surface-variant">Kartu Kredit</button>
+      <button type="button" data-method="Cicilan 0%" class="method-chip shrink-0 whitespace-nowrap px-gutter-md py-gutter-xs rounded-full font-label text-label-sm bg-light-surface-card md:bg-light-surface-variant border border-light-outline md:border-0 text-light-on-surface-variant">Cicilan 0%</button>
     </div>
   </div>
 
@@ -110,10 +137,16 @@
     <table class="w-full text-left border-collapse">
       <thead class="bg-light-surface-variant border-b border-light-outline">
         <tr>
-          <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant"><span class="font-label text-label-sm">No. Invoice &amp; Pelanggan</span></th>
-          <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant"><span class="font-label text-label-sm">Produk &amp; IMEI</span></th>
-          <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant"><span class="font-label text-label-sm">ERO / Cashier &amp; Gerai</span></th>
-          <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant"><span class="font-label text-label-sm">Metode &amp; Total</span></th>
+          <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant">
+            <span class="font-label text-label-sm lg:hidden">Invoice &amp; Pelanggan</span>
+            <span class="font-label text-label-sm hidden lg:inline">No. Invoice &amp; Pelanggan</span>
+          </th>
+          <th scope="col" class="hidden lg:table-cell px-gutter-md py-gutter-sm text-light-on-surface-variant"><span class="font-label text-label-sm">Produk &amp; IMEI</span></th>
+          <th scope="col" class="hidden lg:table-cell px-gutter-md py-gutter-sm text-light-on-surface-variant"><span class="font-label text-label-sm">ERO / Cashier &amp; Gerai</span></th>
+          <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant">
+            <span class="font-label text-label-sm lg:hidden">Pembayaran &amp; Kasir</span>
+            <span class="font-label text-label-sm hidden lg:inline">Metode &amp; Total</span>
+          </th>
           <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant"><span class="font-label text-label-sm">Status</span></th>
           <th scope="col" class="px-gutter-md py-gutter-sm text-right text-light-on-surface-variant"><span class="font-label text-label-sm">Aksi</span></th>
         </tr>
@@ -123,9 +156,9 @@
   </div>
 
   <!-- Mobile Card Stack -->
-  <div id="order-mobile-list" class="md:hidden p-gutter-md flex flex-col gap-gutter-sm"></div>
+  <div id="order-mobile-list" class="md:hidden flex flex-col gap-gutter-sm"></div>
 
-  <div class="px-gutter-md py-gutter-sm border-t border-light-outline flex flex-wrap items-center justify-between gap-gutter-sm text-light-on-surface-variant">
+  <div class="bg-light-surface-card border border-light-outline rounded-md px-gutter-md py-gutter-sm md:bg-transparent md:border-0 md:border-t md:rounded-none flex flex-wrap items-center justify-between gap-gutter-sm text-light-on-surface-variant">
     <span id="table-count" class="font-body text-body-sm tabular-nums">Menampilkan {{ $totalInvoices }} transaksi</span>
     <nav id="table-pagination" aria-label="Paginasi data penjualan" class="flex flex-wrap items-center gap-gutter-xs"></nav>
   </div>
@@ -266,19 +299,22 @@
           <div class="flex flex-col gap-gutter-xs">
             <span class="font-mono text-mono-sm text-light-on-surface-variant">${escapeHtml(o.code)}</span>
             <span class="font-label text-label-lg text-light-on-surface">${escapeHtml(o.customer)}</span>
+            <span class="lg:hidden font-body text-body-sm text-light-on-surface-variant">${escapeHtml(o.product)}${Number(o.qty || 1) > 1 ? ' (' + Number(o.qty) + ' unit)' : ''}</span>
+            <span class="lg:hidden font-mono text-mono-sm text-light-on-surface-variant">IMEI: ${escapeHtml(o.imei)}</span>
           </div>
         </td>
-        <td class="px-gutter-md py-gutter-md">
+        <td class="hidden lg:table-cell px-gutter-md py-gutter-md">
           <div class="flex flex-col gap-gutter-xs">
             <span class="font-body text-body-md text-light-on-surface">${escapeHtml(o.product)}${Number(o.qty || 1) > 1 ? ' (' + Number(o.qty) + ' unit)' : ''}</span>
             <span class="font-mono text-mono-sm text-light-on-surface-variant">IMEI: ${escapeHtml(o.imei)}</span>
           </div>
         </td>
-        <td class="px-gutter-md py-gutter-md"><span class="font-body text-body-sm text-light-on-surface">${escapeHtml(o.cashier)}</span></td>
+        <td class="hidden lg:table-cell px-gutter-md py-gutter-md"><span class="font-body text-body-sm text-light-on-surface">${escapeHtml(o.cashier)}</span></td>
         <td class="px-gutter-md py-gutter-md">
           <div class="flex flex-col gap-gutter-xs">
             <span class="font-label text-label-lg text-light-on-surface tabular-nums whitespace-nowrap">${formatRupiah(o.total)}</span>
-            <span class="font-body text-body-sm text-light-on-surface-variant">${escapeHtml(o.method)}</span>
+            <span class="hidden lg:inline font-body text-body-sm text-light-on-surface-variant">${escapeHtml(o.method)}</span>
+            <span class="lg:hidden font-body text-body-sm text-light-on-surface-variant">${escapeHtml(o.method)} • ${escapeHtml(o.cashier)}</span>
           </div>
         </td>
         <td class="px-gutter-md py-gutter-md"><span class="font-label text-label-sm ${statusBadge(o.status)} px-gutter-sm py-gutter-xs rounded-full whitespace-nowrap">${escapeHtml(o.status)}</span></td>
@@ -292,23 +328,35 @@
       tbody.appendChild(tr);
 
       const card = document.createElement('article');
-      card.className = 'bg-light-surface border border-light-outline rounded-md p-gutter-md flex flex-col gap-gutter-sm';
+      card.className = 'bg-light-surface-card border border-light-outline rounded-md p-gutter-md flex flex-col gap-gutter-sm';
       card.innerHTML = `
         <header class="flex items-start justify-between gap-gutter-sm">
-          <div class="flex flex-col gap-gutter-xs min-w-0">
+          <div class="flex flex-col min-w-0">
             <span class="font-mono text-mono-sm text-light-on-surface-variant">${escapeHtml(o.code)}</span>
             <h3 class="font-title text-title-md text-light-on-surface truncate">${escapeHtml(o.customer)}</h3>
-            <span class="font-body text-body-sm text-light-on-surface-variant truncate">${escapeHtml(o.product)}${Number(o.qty || 1) > 1 ? ' (' + Number(o.qty) + ' unit)' : ''}</span>
           </div>
           <span class="font-label text-label-sm ${statusBadge(o.status)} px-gutter-sm py-gutter-xs rounded-full shrink-0">${escapeHtml(o.status)}</span>
         </header>
-        <div class="flex items-center justify-between pt-gutter-xs border-t border-light-outline">
-          <span class="font-mono text-mono-sm text-light-on-surface-variant">IMEI: ${escapeHtml(o.imei)}</span>
-          <span class="font-label text-label-lg text-light-on-surface tabular-nums">${formatRupiah(o.total)}</span>
+        <div class="flex items-baseline justify-between gap-gutter-sm">
+          <span class="font-label text-label-lg text-light-on-surface truncate">${escapeHtml(o.product)}${Number(o.qty || 1) > 1 ? ' (' + Number(o.qty) + ' unit)' : ''}</span>
+          <span class="font-label text-label-lg text-light-on-surface tabular-nums shrink-0">${formatRupiah(o.total)}</span>
         </div>
-        <footer class="flex items-center justify-end gap-gutter-xs pt-gutter-xs">
-          ${lunasAction}
-          <button type="button" onclick="openDetail('${escapeHtml(o.code)}')" class="px-gutter-sm py-gutter-xs rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-label text-label-sm">Detail</button>
+        <div class="bg-light-surface rounded px-gutter-sm py-gutter-xs flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span class="font-body text-body-sm text-light-on-surface-variant">IMEI</span>
+            <span class="font-mono text-mono-sm text-light-on-surface tabular-nums">${escapeHtml(o.imei)}</span>
+          </div>
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span class="font-body text-body-sm text-light-on-surface-variant shrink-0">Kasir / Gerai</span>
+            <span class="font-body text-body-sm text-light-on-surface truncate">${escapeHtml(o.cashier)}</span>
+          </div>
+        </div>
+        <footer class="flex items-center justify-between gap-gutter-xs pt-gutter-xs border-t border-light-outline">
+          <span class="font-body text-body-sm text-light-on-surface-variant">${escapeHtml(o.method)}</span>
+          <div class="flex items-center gap-gutter-xs">
+            <button type="button" onclick="openDetail('${escapeHtml(o.code)}')" class="px-gutter-sm py-gutter-xs rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-label text-label-sm">Detail</button>
+            ${lunasAction}
+          </div>
         </footer>
       `;
       mobileList.appendChild(card);
@@ -361,8 +409,8 @@
       currentPage = 1;
       document.querySelectorAll('.method-chip').forEach(b => {
         b.className = b.dataset.method === activeMethod
-          ? 'method-chip px-gutter-md py-gutter-xs rounded-full font-label text-label-sm bg-light-primary text-light-on-primary'
-          : 'method-chip px-gutter-md py-gutter-xs rounded-full font-label text-label-sm bg-light-surface-variant text-light-on-surface-variant';
+          ? 'method-chip shrink-0 whitespace-nowrap px-gutter-md py-gutter-xs rounded-full font-label text-label-sm bg-light-primary text-light-on-primary'
+          : 'method-chip shrink-0 whitespace-nowrap px-gutter-md py-gutter-xs rounded-full font-label text-label-sm bg-light-surface-card md:bg-light-surface-variant border border-light-outline md:border-0 text-light-on-surface-variant';
       });
       render();
     });

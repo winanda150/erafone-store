@@ -106,9 +106,28 @@
 
     <main id="main-content" class="flex-1 p-gutter-md pb-gutter-xl lg:p-gutter-lg lg:pb-gutter-lg lg:overflow-y-auto overscroll-contain flex flex-col gap-gutter-md lg:gap-gutter-lg">
       <!-- Mobile / Tablet Page Title -->
-      <div class="lg:hidden flex flex-col gap-gutter-xs">
-        <h1 class="font-headline text-display-md-mobile text-light-on-surface">@yield('page-title')</h1>
-        <p class="font-body text-body-sm text-light-on-surface-variant">@yield('page-subtitle')</p>
+      <div class="lg:hidden flex flex-col gap-gutter-sm">
+        <div class="flex items-start justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-gutter-xs min-w-0">
+            <h1 class="font-headline text-display-md-mobile md:text-headline-lg text-light-on-surface">@yield('page-title')</h1>
+            <p class="font-body text-body-sm text-light-on-surface-variant">@yield('page-subtitle')</p>
+          </div>
+          @hasSection('tablet-title-action')
+            <div class="hidden md:flex items-center gap-gutter-xs shrink-0">
+              @yield('tablet-title-action')
+            </div>
+          @endif
+          @hasSection('mobile-title-action')
+            <div class="flex md:hidden items-center shrink-0">
+              @yield('mobile-title-action')
+            </div>
+          @endif
+        </div>
+        @hasSection('mobile-action-row')
+          <div class="grid md:hidden grid-cols-2 gap-gutter-sm">
+            @yield('mobile-action-row')
+          </div>
+        @endif
       </div>
 
       @if(session('error'))
