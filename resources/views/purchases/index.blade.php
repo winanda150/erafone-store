@@ -93,10 +93,10 @@
       <div class="relative flex items-center sm:w-72">
         <label for="search-input" class="sr-only">Cari unit HP atau kode SKU</label>
         <span aria-hidden="true" class="material-symbols-outlined text-title-md text-light-on-surface-variant absolute left-3 pointer-events-none">search</span>
-        <input id="search-input" type="search" placeholder="Cari unit HP, SKU, atau pemasok..." class="w-full rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface placeholder:text-light-on-surface-variant font-body text-body-md pl-10 pr-gutter-md py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+        <input id="search-input" type="search" autocomplete="off" placeholder="Cari unit HP, SKU, atau pemasok..." class="w-full rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface placeholder:text-light-on-surface-variant font-body text-body-md pl-10 pr-gutter-md py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary">
       </div>
 
-      <select id="status-filter" aria-label="Filter status stok" class="rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-body text-body-md pl-gutter-md pr-10 py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+      <select id="status-filter" autocomplete="off" aria-label="Filter status stok" class="rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-body text-body-md pl-gutter-md pr-10 py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary">
         <option value="Semua">Semua Status</option>
         <option value="Tersedia">Tersedia</option>
         <option value="Menipis">Stok Menipis</option>
@@ -156,17 +156,17 @@
     <div class="p-gutter-lg flex flex-col gap-gutter-md">
       <div class="flex flex-col gap-gutter-xs">
         <label for="field-name" class="w-fit font-label text-label-sm text-light-on-surface">Model Unit HP</label>
-        <input id="field-name" name="name" type="text" required placeholder="Contoh: iPhone 18 Pro 256GB" class="w-full rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-body text-body-md px-gutter-md py-gutter-sm focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+        <input id="field-name" name="name" type="text" autocomplete="off" required placeholder="Contoh: iPhone 18 Pro 256GB" class="w-full rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-body text-body-md px-gutter-md py-gutter-sm focus:border-light-primary focus:ring-1 focus:ring-light-primary">
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
         <div class="flex flex-col gap-gutter-xs">
           <label for="field-sku" class="w-fit font-label text-label-sm text-light-on-surface">Kode SKU</label>
-          <input id="field-sku" name="sku" type="text" required placeholder="ERF-IP18P-256" class="w-full rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-mono text-mono-sm uppercase px-gutter-md py-gutter-sm focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+          <input id="field-sku" name="sku" type="text" autocomplete="off" required placeholder="ERF-IP18P-256" class="w-full rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-mono text-mono-sm uppercase px-gutter-md py-gutter-sm focus:border-light-primary focus:ring-1 focus:ring-light-primary">
         </div>
         <div class="flex flex-col gap-gutter-xs">
           <label for="field-brand" class="w-fit font-label text-label-sm text-light-on-surface">Brand</label>
-          <select id="field-brand" name="brand" class="w-full rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-body text-body-md pl-gutter-md pr-10 py-gutter-sm focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+          <select id="field-brand" name="brand" autocomplete="off" class="w-full rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-body text-body-md pl-gutter-md pr-10 py-gutter-sm focus:border-light-primary focus:ring-1 focus:ring-light-primary">
             <option value="Apple">Apple</option>
             <option value="Samsung">Samsung</option>
             <option value="OPPO">OPPO</option>
@@ -178,23 +178,23 @@
 
       <div class="flex flex-col gap-gutter-xs">
         <label for="field-supplier" class="w-fit font-label text-label-sm text-light-on-surface">Distributor Resmi</label>
-        <input id="field-supplier" name="supplier" type="text" required placeholder="Contoh: TAM Resmi / Samsung SEIN" class="w-full rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-body text-body-md px-gutter-md py-gutter-sm focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+        <input id="field-supplier" name="supplier" type="text" autocomplete="off" required placeholder="Contoh: TAM Resmi / Samsung SEIN" class="w-full rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-body text-body-md px-gutter-md py-gutter-sm focus:border-light-primary focus:ring-1 focus:ring-light-primary">
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
         <div class="flex flex-col gap-gutter-xs">
           <label for="field-price" class="w-fit font-label text-label-sm text-light-on-surface">Harga Beli (Rp)</label>
-          <input id="field-price" name="buy_price" type="number" min="100000" step="1000" required placeholder="24200000" class="w-full rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-body text-body-md px-gutter-md py-gutter-sm tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+          <input id="field-price" name="buy_price" type="number" autocomplete="off" min="100000" step="1000" required placeholder="24200000" class="w-full rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-body text-body-md px-gutter-md py-gutter-sm tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary">
         </div>
         <div class="flex flex-col gap-gutter-xs">
           <label id="field-stock-label" for="field-stock" class="w-fit font-label text-label-sm text-light-on-surface">Jumlah Unit Masuk</label>
-          <input id="field-stock" name="stock" type="number" min="0" required placeholder="25" class="w-full rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-body text-body-md px-gutter-md py-gutter-sm tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+          <input id="field-stock" name="stock" type="number" autocomplete="off" min="0" required placeholder="25" class="w-full rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-body text-body-md px-gutter-md py-gutter-sm tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary">
         </div>
       </div>
 
       <div id="imei-input-wrap" class="flex flex-col gap-gutter-xs">
         <label for="field-imeis" class="w-fit font-label text-label-sm text-light-on-surface">Daftar IMEI 15 Digit (Opsional, pisahkan dengan koma/baris)</label>
-        <textarea id="field-imeis" name="imeis" rows="2" placeholder="Kosongkan untuk generate batch IMEI otomatis..." class="w-full rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-mono text-mono-sm px-gutter-md py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary"></textarea>
+        <textarea id="field-imeis" name="imeis" rows="2" autocomplete="off" placeholder="Kosongkan untuk generate batch IMEI otomatis..." class="w-full rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-mono text-mono-sm px-gutter-md py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary"></textarea>
       </div>
 
       <label class="inline-flex w-fit items-center gap-gutter-sm pt-gutter-xs cursor-pointer">

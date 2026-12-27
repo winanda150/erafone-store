@@ -94,10 +94,10 @@
       <div class="relative flex items-center sm:w-72">
         <label for="search-input" class="sr-only">Cari nomor invoice atau pelanggan</label>
         <span aria-hidden="true" class="material-symbols-outlined text-title-md text-light-on-surface-variant absolute left-3 pointer-events-none">search</span>
-        <input id="search-input" type="search" placeholder="Cari invoice, pelanggan, IMEI..." class="w-full rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface placeholder:text-light-on-surface-variant font-body text-body-md pl-10 pr-gutter-md py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+        <input id="search-input" type="search" autocomplete="off" placeholder="Cari invoice, pelanggan, IMEI..." class="w-full rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface placeholder:text-light-on-surface-variant font-body text-body-md pl-10 pr-gutter-md py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary">
       </div>
 
-      <select id="status-filter" aria-label="Filter status pembayaran" class="rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-body text-body-md pl-gutter-md pr-10 py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+      <select id="status-filter" autocomplete="off" aria-label="Filter status pembayaran" class="rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-body text-body-md pl-gutter-md pr-10 py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary">
         <option value="Semua">Semua Status</option>
         <option value="Lunas">Lunas</option>
         <option value="Menunggu">Menunggu</option>
@@ -145,12 +145,12 @@
     @csrf
     <div class="flex flex-col gap-gutter-xs">
       <label for="sale-customer" class="w-fit font-label text-label-sm text-light-on-surface">Nama Pelanggan</label>
-      <input id="sale-customer" name="customer" type="text" required value="{{ old('customer') }}" placeholder="Contoh: Dimas Pratama" class="rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-body text-body-md px-gutter-md py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+      <input id="sale-customer" name="customer" type="text" autocomplete="off" required value="{{ old('customer') }}" placeholder="Contoh: Dimas Pratama" class="rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-body text-body-md px-gutter-md py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary">
     </div>
 
     <div class="flex flex-col gap-gutter-xs">
       <label for="sale-imei-select" class="w-fit font-label text-label-sm text-light-on-surface">Pilih IMEI Tersedia (15 Digit)</label>
-      <select id="sale-imei-select" class="rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-body text-body-md pl-gutter-md pr-10 py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+      <select id="sale-imei-select" autocomplete="off" class="rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-body text-body-md pl-gutter-md pr-10 py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary">
         <option value="">-- Pilih dari stok IMEI tersedia --</option>
         @foreach($availableImeis as $item)
           <option value="{{ $item['imei'] }}" data-sku="{{ $item['sku'] }}">{{ $item['imei'] }} - {{ $item['product_name'] }} ({{ $item['sku'] }})</option>
@@ -161,11 +161,11 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
       <div class="flex flex-col gap-gutter-xs">
         <label for="sale-imei-input" class="w-fit font-label text-label-sm text-light-on-surface">Nomor IMEI (15 Digit)</label>
-        <input id="sale-imei-input" name="imei" type="text" minlength="15" maxlength="15" required value="{{ old('imei') }}" placeholder="358491029384712" class="rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-mono text-mono-sm px-gutter-md py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+        <input id="sale-imei-input" name="imei" type="text" autocomplete="off" minlength="15" maxlength="15" required value="{{ old('imei') }}" placeholder="358491029384712" class="rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-mono text-mono-sm px-gutter-md py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary">
       </div>
       <div class="flex flex-col gap-gutter-xs">
         <label for="sale-method" class="w-fit font-label text-label-sm text-light-on-surface">Metode Pembayaran</label>
-        <select id="sale-method" name="method" class="rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-body text-body-md pl-gutter-md pr-10 py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+        <select id="sale-method" name="method" autocomplete="off" class="rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-body text-body-md pl-gutter-md pr-10 py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary">
           <option value="Tunai / QRIS">Tunai / QRIS (Langsung Lunas)</option>
           <option value="Kartu Kredit">Kartu Kredit (Langsung Lunas)</option>
           <option value="Cicilan 0%">Cicilan 0% (Menunggu Pelunasan)</option>

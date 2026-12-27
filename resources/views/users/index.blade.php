@@ -84,11 +84,11 @@
       <div class="relative flex items-center flex-1 sm:max-w-sm">
         <label for="search-input" class="sr-only">Cari nama, NIP, email, atau cabang</label>
         <span aria-hidden="true" class="material-symbols-outlined text-title-md text-light-on-surface-variant absolute left-3 pointer-events-none">search</span>
-        <input id="search-input" type="search" placeholder="Cari nama, NIP, atau cabang..." class="w-full rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface placeholder:text-light-on-surface-variant font-body text-body-md pl-10 pr-gutter-md py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+        <input id="search-input" type="search" autocomplete="off" placeholder="Cari nama, NIP, atau cabang..." class="w-full rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface placeholder:text-light-on-surface-variant font-body text-body-md pl-10 pr-gutter-md py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary">
       </div>
 
       <div class="flex items-center gap-gutter-sm">
-        <select id="status-filter" aria-label="Filter status akun" class="shrink-0 rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-body text-body-md pl-gutter-md pr-10 py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+        <select id="status-filter" autocomplete="off" aria-label="Filter status akun" class="shrink-0 rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-body text-body-md pl-gutter-md pr-10 py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary">
           <option value="Semua">Semua Status</option>
           <option value="Aktif">Aktif</option>
           <option value="Nonaktif">Nonaktif</option>
@@ -145,11 +145,11 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
       <div class="flex flex-col gap-gutter-xs">
         <label for="f-nip" class="w-fit font-label text-label-sm text-light-on-surface">NIP / ID Karyawan</label>
-        <input id="f-nip" name="nip" type="text" required placeholder="ERF-USR-007" class="rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-mono text-mono-sm uppercase px-gutter-md py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+        <input id="f-nip" name="nip" type="text" autocomplete="off" required placeholder="ERF-USR-007" class="rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-mono text-mono-sm uppercase px-gutter-md py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary">
       </div>
       <div class="flex flex-col gap-gutter-xs">
         <label for="f-role" class="w-fit font-label text-label-sm text-light-on-surface">Role Akses</label>
-        <select id="f-role" name="role" class="rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-body text-body-md pl-gutter-md pr-10 py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+        <select id="f-role" name="role" autocomplete="off" class="rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-body text-body-md pl-gutter-md pr-10 py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary">
           @foreach($roles as $role)
             <option value="{{ $role }}">{{ $role }}</option>
           @endforeach
@@ -159,31 +159,31 @@
 
     <div class="flex flex-col gap-gutter-xs">
       <label for="f-name" class="w-fit font-label text-label-sm text-light-on-surface">Nama Lengkap</label>
-      <input id="f-name" name="name" type="text" required placeholder="Nadia Putri" class="rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-body text-body-md px-gutter-md py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+      <input id="f-name" name="name" type="text" autocomplete="off" required placeholder="Nadia Putri" class="rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-body text-body-md px-gutter-md py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary">
     </div>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
       <div class="flex flex-col gap-gutter-xs">
         <label for="f-email" class="w-fit font-label text-label-sm text-light-on-surface">Email Korporat</label>
-        <input id="f-email" name="email" type="email" required placeholder="nadia.putri@erafone.co.id" class="rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-body text-body-md px-gutter-md py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+        <input id="f-email" name="email" type="email" autocomplete="off" required placeholder="nadia.putri@erafone.co.id" class="rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-body text-body-md px-gutter-md py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary">
       </div>
       <div class="flex flex-col gap-gutter-xs">
         <label for="f-branch" class="w-fit font-label text-label-sm text-light-on-surface">Cabang Penempatan</label>
-        <input id="f-branch" name="branch" type="text" required placeholder="Grand Indonesia (JKT)" class="rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-body text-body-md px-gutter-md py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+        <input id="f-branch" name="branch" type="text" autocomplete="off" required placeholder="Grand Indonesia (JKT)" class="rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-body text-body-md px-gutter-md py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary">
       </div>
     </div>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
       <div class="flex flex-col gap-gutter-xs">
         <label for="f-status" class="w-fit font-label text-label-sm text-light-on-surface">Status Akun</label>
-        <select id="f-status" name="status" class="rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-body text-body-md pl-gutter-md pr-10 py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+        <select id="f-status" name="status" autocomplete="off" class="rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-body text-body-md pl-gutter-md pr-10 py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary">
           <option value="Aktif">Aktif</option>
           <option value="Nonaktif">Nonaktif</option>
         </select>
       </div>
       <div class="flex flex-col gap-gutter-xs">
         <label id="f-password-label" for="f-password" class="w-fit font-label text-label-sm text-light-on-surface">Kata Sandi</label>
-        <input id="f-password" name="password" type="password" required minlength="6" placeholder="Min. 6 karakter" class="rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-body text-body-md px-gutter-md py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+        <input id="f-password" name="password" type="password" autocomplete="new-password" required minlength="6" placeholder="Min. 6 karakter" class="rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-body text-body-md px-gutter-md py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary">
       </div>
     </div>
 

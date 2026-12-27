@@ -119,10 +119,10 @@
       <div class="relative flex items-center sm:w-64">
         <label for="search-input" class="sr-only">Cari kode, sumber laporan, atau cabang</label>
         <span aria-hidden="true" class="material-symbols-outlined text-title-md text-light-on-surface-variant absolute left-3 pointer-events-none">search</span>
-        <input id="search-input" type="search" placeholder="Cari sumber atau cabang..." class="w-full rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface placeholder:text-light-on-surface-variant font-body text-body-md pl-10 pr-gutter-md py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+        <input id="search-input" type="search" autocomplete="off" placeholder="Cari sumber atau cabang..." class="w-full rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface placeholder:text-light-on-surface-variant font-body text-body-md pl-10 pr-gutter-md py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary">
       </div>
 
-      <select id="status-filter" aria-label="Filter status sinkronisasi" class="rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-body text-body-md pl-gutter-md pr-10 py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+      <select id="status-filter" autocomplete="off" aria-label="Filter status sinkronisasi" class="rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-body text-body-md pl-gutter-md pr-10 py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary">
         <option value="Semua">Semua Status</option>
         <option value="Tersinkron">Tersinkron</option>
         <option value="Perlu Tinjau">Perlu Tinjau</option>

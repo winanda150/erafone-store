@@ -104,7 +104,7 @@
       </div>
     </header>
 
-    <main id="main-content" class="flex-1 p-gutter-md lg:p-gutter-lg pb-24 lg:overflow-y-auto overscroll-contain flex flex-col gap-gutter-md lg:gap-gutter-lg">
+    <main id="main-content" class="flex-1 p-gutter-md pb-gutter-xl lg:p-gutter-lg lg:pb-gutter-lg lg:overflow-y-auto overscroll-contain flex flex-col gap-gutter-md lg:gap-gutter-lg">
       <!-- Mobile / Tablet Page Title -->
       <div class="lg:hidden flex flex-col gap-gutter-xs">
         <h1 class="font-headline text-display-md-mobile text-light-on-surface">@yield('page-title')</h1>
