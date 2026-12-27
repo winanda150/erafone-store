@@ -1,0 +1,423 @@
+@extends('layouts.app')
+
+@section('title', 'Erafone Pembelian - Erafone Admin')
+@section('page-title', 'Pembelian & Stok Masuk')
+@section('page-subtitle', 'Kelola pengadaan unit HP dari distributor resmi, harga beli, dan stok nasional.')
+
+@section('mobile-header-action')
+  <button type="button" onclick="openCreatePurchase()" class="inline-flex items-center justify-center gap-gutter-xs bg-light-primary text-light-on-primary px-gutter-md py-gutter-xs rounded font-label text-label-sm">
+    <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+    <span>Tambah</span>
+  </button>
+@endsection
+
+@section('header-actions')
+  <button id="btn-open-create" type="button" onclick="openCreatePurchase()" class="shrink-0 inline-flex items-center justify-center gap-gutter-sm bg-light-primary text-light-on-primary hover:opacity-90 transition-opacity duration-state-change px-gutter-md py-gutter-sm rounded font-label text-label-lg">
+    <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+    <span>Input Pembelian</span>
+  </button>
+@endsection
+
+@section('content')
+@php
+  use App\Services\ErafoneRepository;
+@endphp
+
+<!-- 4 KPI Cards -->
+<section aria-label="Ringkasan pembelian dan stok" class="grid grid-cols-2 lg:grid-cols-4 gap-gutter-sm lg:gap-gutter-md items-stretch">
+  <article class="h-full bg-light-surface-card text-light-on-surface-card border border-light-outline rounded-md p-gutter-sm lg:p-gutter-md flex flex-col justify-between gap-gutter-sm">
+    <header class="flex items-center justify-between gap-gutter-sm">
+      <h2 class="font-label text-label-sm text-light-on-surface-variant">Nilai Pembelian (Batch)</h2>
+      <span class="hidden sm:inline-flex w-8 h-8 rounded bg-erafone-red-tint text-on-erafone-red-tint items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">shopping_bag</span>
+      </span>
+    </header>
+    <div class="flex flex-wrap items-baseline justify-between gap-gutter-sm">
+      <p class="font-headline text-headline-md lg:text-headline-lg text-light-on-surface tabular-nums">{{ ErafoneRepository::formatRupiahShort($totalValue) }}</p>
+      <span class="font-label text-label-sm bg-light-surface-variant text-light-on-surface-variant px-gutter-sm py-gutter-xs rounded-full shrink-0">{{ $totalSku }} SKU</span>
+    </div>
+    <span class="hidden sm:block font-body text-body-sm text-light-on-surface-variant">Rekap 30H: {{ ErafoneRepository::formatRupiahShort($purchase30dValue) }} ({{ $poCount }} PO)</span>
+  </article>
+
+  <article class="h-full bg-light-surface-card text-light-on-surface-card border border-light-outline rounded-md p-gutter-sm lg:p-gutter-md flex flex-col justify-between gap-gutter-sm">
+    <header class="flex items-center justify-between gap-gutter-sm">
+      <h2 class="font-label text-label-sm text-light-on-surface-variant">Total Unit Masuk</h2>
+      <span class="hidden sm:inline-flex w-8 h-8 rounded bg-success-container text-on-success-container items-center justify-center">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">inventory_2</span>
+      </span>
+    </header>
+    <div class="flex flex-wrap items-baseline justify-between gap-gutter-sm">
+      <p class="font-headline text-headline-md lg:text-headline-lg text-light-on-surface tabular-nums">{{ number_format($totalStock) }}</p>
+      <span class="font-label text-label-sm bg-success-container text-on-success-container px-gutter-sm py-gutter-xs rounded-full">Gudang Pusat</span>
+    </div>
+  </article>
+
+  <article class="h-full bg-light-surface-card text-light-on-surface-card border border-light-outline rounded-md p-gutter-sm lg:p-gutter-md flex flex-col justify-between gap-gutter-sm">
+    <header class="flex items-center justify-between gap-gutter-sm">
+      <h2 class="font-label text-label-sm text-light-on-surface-variant">Perlu Restock PO</h2>
+      <span class="hidden sm:inline-flex w-8 h-8 rounded bg-warning-container text-on-warning-container items-center justify-center">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">warning</span>
+      </span>
+    </header>
+    <div class="flex flex-wrap items-baseline justify-between gap-gutter-sm">
+      <p class="font-headline text-headline-md lg:text-headline-lg text-warning tabular-nums">{{ $lowStockCount }}</p>
+      <span class="font-label text-label-sm bg-warning-container text-on-warning-container px-gutter-sm py-gutter-xs rounded-full">&lt; 10 unit</span>
+    </div>
+  </article>
+
+  <article class="h-full bg-light-surface-card text-light-on-surface-card border border-light-outline rounded-md p-gutter-sm lg:p-gutter-md flex flex-col justify-between gap-gutter-sm">
+    <header class="flex items-center justify-between gap-gutter-sm">
+      <h2 class="font-label text-label-sm text-light-on-surface-variant">Batch IMEI Terdaftar</h2>
+      <span class="hidden sm:inline-flex w-8 h-8 rounded bg-light-surface-variant text-light-on-surface items-center justify-center">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">qr_code_scanner</span>
+      </span>
+    </header>
+    <div class="flex flex-wrap items-baseline justify-between gap-gutter-sm">
+      <p class="font-headline text-headline-md lg:text-headline-lg text-light-on-surface tabular-nums">{{ $imeiSyncedCount }}</p>
+      <span class="font-label text-label-sm bg-light-surface-variant text-light-on-surface-variant px-gutter-sm py-gutter-xs rounded-full">PO Resmi</span>
+    </div>
+  </article>
+</section>
+
+<!-- CRUD Table / Card List -->
+<section aria-label="Daftar pembelian stok Erafone" class="bg-light-surface-card border border-light-outline rounded-md flex flex-col">
+  <div class="p-gutter-md border-b border-light-outline flex flex-col lg:flex-row lg:items-center lg:justify-between gap-gutter-md">
+    <div class="flex flex-wrap items-center gap-gutter-xs" role="group" aria-label="Filter merek">
+      <button type="button" data-brand="Semua" class="brand-chip px-gutter-md py-gutter-xs rounded-full font-label text-label-sm bg-light-primary text-light-on-primary transition-colors duration-state-change">Semua</button>
+      @foreach(['Apple', 'Samsung', 'OPPO', 'Xiaomi', 'vivo'] as $brand)
+        <button type="button" data-brand="{{ $brand }}" class="brand-chip px-gutter-md py-gutter-xs rounded-full font-label text-label-sm bg-light-surface-variant text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">{{ $brand }}</button>
+      @endforeach
+    </div>
+
+    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-gutter-sm">
+      <div class="relative flex items-center sm:w-72">
+        <label for="search-input" class="sr-only">Cari unit HP atau kode SKU</label>
+        <span aria-hidden="true" class="material-symbols-outlined text-title-md text-light-on-surface-variant absolute left-3 pointer-events-none">search</span>
+        <input id="search-input" type="search" placeholder="Cari unit HP, SKU, atau pemasok..." class="w-full rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface placeholder:text-light-on-surface-variant font-body text-body-md pl-10 pr-gutter-md py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+      </div>
+
+      <select id="status-filter" aria-label="Filter status stok" class="rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-body text-body-md pl-gutter-md pr-10 py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+        <option value="Semua">Semua Status</option>
+        <option value="Tersedia">Tersedia</option>
+        <option value="Menipis">Stok Menipis</option>
+        <option value="Habis">Habis</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Desktop & Tablet Table -->
+  <div class="hidden md:block w-full overflow-x-auto">
+    <table class="w-full text-left border-collapse">
+      <thead class="bg-light-surface-variant border-b border-light-outline">
+        <tr>
+          <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant"><span class="font-label text-label-sm">Unit HP &amp; SKU</span></th>
+          <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant"><span class="font-label text-label-sm">Distributor</span></th>
+          <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant"><span class="font-label text-label-sm">Harga Beli</span></th>
+          <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant"><span class="font-label text-label-sm">Stok Masuk</span></th>
+          <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant"><span class="font-label text-label-sm">Status &amp; IMEI</span></th>
+          <th scope="col" class="px-gutter-md py-gutter-sm text-right text-light-on-surface-variant"><span class="font-label text-label-sm">Aksi</span></th>
+        </tr>
+      </thead>
+      <tbody id="product-tbody" class="divide-y divide-light-outline"></tbody>
+    </table>
+  </div>
+
+  <!-- Mobile Card Stack -->
+  <div id="mobile-card-list" class="md:hidden p-gutter-md flex flex-col gap-gutter-sm"></div>
+
+  <div id="empty-state" hidden class="p-gutter-xl text-center flex flex-col items-center gap-gutter-sm">
+    <span class="material-symbols-outlined text-display-md text-light-on-surface-variant" aria-hidden="true">inventory_2</span>
+    <p class="font-title text-title-md text-light-on-surface">Tidak ada data pembelian yang cocok</p>
+    <p class="font-body text-body-sm text-light-on-surface-variant">Coba ubah kata kunci pencarian atau pilih filter merek lain.</p>
+  </div>
+
+  <div class="px-gutter-md py-gutter-sm border-t border-light-outline flex flex-wrap items-center justify-between gap-gutter-sm text-light-on-surface-variant">
+    <span id="table-count" class="font-body text-body-sm tabular-nums">Menampilkan {{ $totalSku }} batch</span>
+    <nav id="table-pagination" aria-label="Paginasi data pembelian" class="flex flex-wrap items-center gap-gutter-xs"></nav>
+  </div>
+</section>
+
+<!-- Create / Edit Purchase Modal -->
+<dialog id="product-modal" aria-labelledby="modal-title" class="bg-light-surface-card text-light-on-surface-card border border-light-outline rounded-lg shadow-xl w-full max-w-lg p-0 m-auto">
+  <form id="product-form" method="POST" action="{{ route('pembelian.store') }}">
+    @csrf
+    <input type="hidden" name="_method" id="field-method" value="POST">
+
+    <header class="flex items-start justify-between gap-gutter-md p-gutter-lg border-b border-light-outline">
+      <div class="flex flex-col gap-gutter-xs">
+        <h2 id="modal-title" class="font-headline text-headline-md text-light-on-surface">Input Pembelian Baru</h2>
+        <p class="font-body text-body-sm text-light-on-surface-variant">Catat penerimaan unit dari distributor resmi agar stok dan IMEI langsung tersinkron.</p>
+      </div>
+      <button type="button" id="btn-close-modal" aria-label="Tutup dialog" class="p-gutter-xs rounded text-light-on-surface-variant hover:bg-light-surface-variant">
+        <span class="material-symbols-outlined text-title-md">close</span>
+      </button>
+    </header>
+
+    <div class="p-gutter-lg flex flex-col gap-gutter-md">
+      <div class="flex flex-col gap-gutter-xs">
+        <label for="field-name" class="w-fit font-label text-label-sm text-light-on-surface">Model Unit HP</label>
+        <input id="field-name" name="name" type="text" required placeholder="Contoh: iPhone 18 Pro 256GB" class="w-full rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-body text-body-md px-gutter-md py-gutter-sm focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="field-sku" class="w-fit font-label text-label-sm text-light-on-surface">Kode SKU</label>
+          <input id="field-sku" name="sku" type="text" required placeholder="ERF-IP18P-256" class="w-full rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-mono text-mono-sm uppercase px-gutter-md py-gutter-sm focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="field-brand" class="w-fit font-label text-label-sm text-light-on-surface">Brand</label>
+          <select id="field-brand" name="brand" class="w-full rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-body text-body-md pl-gutter-md pr-10 py-gutter-sm focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            <option value="Apple">Apple</option>
+            <option value="Samsung">Samsung</option>
+            <option value="OPPO">OPPO</option>
+            <option value="Xiaomi">Xiaomi</option>
+            <option value="vivo">vivo</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-gutter-xs">
+        <label for="field-supplier" class="w-fit font-label text-label-sm text-light-on-surface">Distributor Resmi</label>
+        <input id="field-supplier" name="supplier" type="text" required placeholder="Contoh: TAM Resmi / Samsung SEIN" class="w-full rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-body text-body-md px-gutter-md py-gutter-sm focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="field-price" class="w-fit font-label text-label-sm text-light-on-surface">Harga Beli (Rp)</label>
+          <input id="field-price" name="buy_price" type="number" min="100000" step="1000" required placeholder="24200000" class="w-full rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-body text-body-md px-gutter-md py-gutter-sm tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <label id="field-stock-label" for="field-stock" class="w-fit font-label text-label-sm text-light-on-surface">Jumlah Unit Masuk</label>
+          <input id="field-stock" name="stock" type="number" min="0" required placeholder="25" class="w-full rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-body text-body-md px-gutter-md py-gutter-sm tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+        </div>
+      </div>
+
+      <div id="imei-input-wrap" class="flex flex-col gap-gutter-xs">
+        <label for="field-imeis" class="w-fit font-label text-label-sm text-light-on-surface">Daftar IMEI 15 Digit (Opsional, pisahkan dengan koma/baris)</label>
+        <textarea id="field-imeis" name="imeis" rows="2" placeholder="Kosongkan untuk generate batch IMEI otomatis..." class="w-full rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-mono text-mono-sm px-gutter-md py-gutter-xs focus:border-light-primary focus:ring-1 focus:ring-light-primary"></textarea>
+      </div>
+
+      <label class="inline-flex w-fit items-center gap-gutter-sm pt-gutter-xs cursor-pointer">
+        <input id="field-imei" name="imei_synced" value="1" type="checkbox" checked class="rounded border-light-outline-strong text-light-primary focus:ring-light-primary">
+        <span class="font-body text-body-md text-light-on-surface">Batch IMEI sudah terverifikasi di sistem ERP</span>
+      </label>
+    </div>
+
+    <footer class="flex items-center justify-end gap-gutter-sm px-gutter-lg py-gutter-md bg-light-surface border-t border-light-outline rounded-b-lg">
+      <button type="button" id="btn-cancel-modal" class="px-gutter-md py-gutter-sm rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-label text-label-lg hover:bg-light-surface-variant">Batal</button>
+      <button type="submit" class="px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:opacity-90">Simpan Pembelian</button>
+    </footer>
+  </form>
+</dialog>
+
+<!-- Delete Confirmation Modal -->
+<dialog id="delete-modal" role="alertdialog" aria-labelledby="delete-title" class="bg-light-surface-card text-light-on-surface-card border border-light-outline rounded-lg shadow-xl w-full max-w-md p-0 m-auto">
+  <form id="delete-form" method="POST">
+    @csrf
+    @method('DELETE')
+    <header class="p-gutter-lg pb-gutter-sm">
+      <h2 id="delete-title" class="font-headline text-headline-md text-light-on-surface">Hapus Data Pembelian?</h2>
+    </header>
+    <div class="px-gutter-lg pb-gutter-lg">
+      <p id="delete-desc" class="font-body text-body-md text-light-on-surface-variant">Batch pembelian ini akan dihapus dari daftar stok masuk.</p>
+    </div>
+    <footer class="flex items-center justify-end gap-gutter-sm px-gutter-lg py-gutter-md bg-light-surface border-t border-light-outline rounded-b-lg">
+      <button type="button" id="btn-cancel-delete" class="px-gutter-md py-gutter-sm rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-label text-label-lg">Batal</button>
+      <button type="submit" class="px-gutter-md py-gutter-sm rounded bg-error text-on-error font-label text-label-lg">Ya, Hapus</button>
+    </footer>
+  </form>
+</dialog>
+@endsection
+
+@push('scripts')
+<script>
+  const products = @json($products);
+  const storeUrl = @json(route('pembelian.store'));
+  const basePembelianUrl = @json(url('/pembelian'));
+
+  let activeBrand = 'Semua';
+  let currentPage = 1;
+  const perPage = 10;
+  const tbody = document.getElementById('product-tbody');
+  const mobileList = document.getElementById('mobile-card-list');
+  const paginationContainer = document.getElementById('table-pagination');
+  const emptyState = document.getElementById('empty-state');
+  const tableCount = document.getElementById('table-count');
+  const searchInput = document.getElementById('search-input');
+  const statusFilter = document.getElementById('status-filter');
+  const productModal = document.getElementById('product-modal');
+  const deleteModal = document.getElementById('delete-modal');
+
+  function getStatus(stock) {
+    if (stock <= 0) return { label: 'Habis', filterVal: 'Habis', cls: 'bg-error-container text-on-error-container' };
+    if (stock < 10) return { label: 'Menipis', filterVal: 'Menipis', cls: 'bg-warning-container text-on-warning-container' };
+    return { label: 'Tersedia', filterVal: 'Tersedia', cls: 'bg-success-container text-on-success-container' };
+  }
+
+  function formatRupiah(num) { return 'Rp ' + Number(num).toLocaleString('id-ID'); }
+  function escapeHtml(str) {
+    return String(str ?? '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+  }
+
+  function render() {
+    const q = searchInput.value.trim().toLowerCase();
+    const st = statusFilter.value;
+
+    const filtered = products.filter(p => {
+      const matchBrand = activeBrand === 'Semua' || p.brand === activeBrand;
+      const matchQuery = !q || p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q) || p.supplier.toLowerCase().includes(q);
+      const statusLabel = getStatus(Number(p.stock || 0)).filterVal;
+      const matchStatus = st === 'Semua' || statusLabel === st;
+      return matchBrand && matchQuery && matchStatus;
+    });
+
+    const { safePage, start, end } = window.renderTablePagination({
+      container: paginationContainer,
+      countEl: tableCount,
+      totalFiltered: filtered.length,
+      totalAll: products.length,
+      noun: 'batch',
+      page: currentPage,
+      perPage,
+      onPageChange: (nextPage) => { currentPage = nextPage; render(); },
+    });
+    currentPage = safePage;
+    tbody.innerHTML = '';
+    mobileList.innerHTML = '';
+    emptyState.hidden = filtered.length > 0;
+
+    filtered.slice(start, end).forEach(p => {
+      const status = getStatus(Number(p.stock || 0));
+      const tr = document.createElement('tr');
+      tr.className = 'hover:bg-light-surface transition-colors duration-state-change';
+      tr.innerHTML = `
+        <td class="px-gutter-md py-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-lg text-light-on-surface">${escapeHtml(p.name)}</span>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant">${escapeHtml(p.sku)}</span>
+          </div>
+        </td>
+        <td class="px-gutter-md py-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-body text-body-md text-light-on-surface">${escapeHtml(p.supplier)}</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant">${escapeHtml(p.brand)}</span>
+          </div>
+        </td>
+        <td class="px-gutter-md py-gutter-md tabular-nums"><span class="font-label text-label-lg text-light-on-surface">${formatRupiah(p.buy_price)}</span></td>
+        <td class="px-gutter-md py-gutter-md tabular-nums"><span class="font-label text-label-lg text-light-on-surface">${Number(p.stock)} unit</span></td>
+        <td class="px-gutter-md py-gutter-md">
+          <div class="flex flex-wrap items-center gap-gutter-xs">
+            <span class="font-label text-label-sm ${status.cls} px-gutter-sm py-gutter-xs rounded-full">${status.label}</span>
+            ${p.imei_synced ? '<span class="font-label text-label-sm bg-light-surface-variant text-light-on-surface-variant px-gutter-sm py-gutter-xs rounded-full">IMEI Terdaftar</span>' : ''}
+          </div>
+        </td>
+        <td class="px-gutter-md py-gutter-md text-right">
+          <div class="inline-flex items-center gap-gutter-xs">
+            <button type="button" onclick="openEdit('${escapeHtml(p.sku)}')" aria-label="Ubah ${escapeHtml(p.name)}" class="p-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-variant hover:text-light-on-surface"><span class="material-symbols-outlined text-title-md">edit</span></button>
+            <button type="button" onclick="openDelete('${escapeHtml(p.sku)}')" aria-label="Hapus ${escapeHtml(p.name)}" class="p-gutter-sm rounded text-error hover:bg-error-container"><span class="material-symbols-outlined text-title-md">delete</span></button>
+          </div>
+        </td>
+      `;
+      tbody.appendChild(tr);
+
+      const card = document.createElement('article');
+      card.className = 'bg-light-surface border border-light-outline rounded-md p-gutter-md flex flex-col gap-gutter-md';
+      card.innerHTML = `
+        <header class="flex items-start justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-gutter-xs min-w-0">
+            <span class="font-mono text-mono-sm text-light-on-surface-variant">${escapeHtml(p.sku)}</span>
+            <h3 class="font-title text-title-md text-light-on-surface">${escapeHtml(p.name)}</h3>
+            <span class="font-body text-body-sm text-light-on-surface-variant">${escapeHtml(p.supplier)} • ${escapeHtml(p.brand)}</span>
+          </div>
+          <span class="font-label text-label-sm ${status.cls} px-gutter-sm py-gutter-xs rounded-full shrink-0">${status.label}</span>
+        </header>
+        <div class="grid grid-cols-2 gap-gutter-sm pt-gutter-sm border-t border-light-outline">
+          <div class="flex flex-col">
+            <span class="font-body text-body-sm text-light-on-surface-variant">Harga Beli</span>
+            <span class="font-label text-label-lg text-light-on-surface tabular-nums">${formatRupiah(p.buy_price)}</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-body text-body-sm text-light-on-surface-variant">Stok Gudang</span>
+            <span class="font-label text-label-lg text-light-on-surface tabular-nums">${Number(p.stock)} unit</span>
+          </div>
+        </div>
+        <footer class="flex items-center justify-end gap-gutter-sm pt-gutter-xs">
+          <button type="button" onclick="openEdit('${escapeHtml(p.sku)}')" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded border border-light-outline-strong bg-light-surface-card text-light-on-surface font-label text-label-sm">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">edit</span>
+            <span>Ubah</span>
+          </button>
+          <button type="button" onclick="openDelete('${escapeHtml(p.sku)}')" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-error-container text-on-error-container font-label text-label-sm">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">delete</span>
+            <span>Hapus</span>
+          </button>
+        </footer>
+      `;
+      mobileList.appendChild(card);
+    });
+  }
+
+  window.openCreatePurchase = function() {
+    document.getElementById('modal-title').textContent = 'Input Pembelian Baru';
+    document.getElementById('product-form').action = storeUrl;
+    document.getElementById('field-method').value = 'POST';
+    document.getElementById('product-form').reset();
+    document.getElementById('field-sku').readOnly = false;
+    document.getElementById('field-sku').classList.remove('bg-light-surface-variant');
+    document.getElementById('field-stock-label').textContent = 'Jumlah Unit Masuk';
+    document.getElementById('field-stock').min = 1;
+    document.getElementById('imei-input-wrap').hidden = false;
+    document.getElementById('field-imei').checked = true;
+    productModal.showModal();
+  };
+
+  window.openEdit = function(sku) {
+    const item = products.find(p => p.sku === sku);
+    if (!item) return;
+    document.getElementById('modal-title').textContent = 'Ubah Data Pembelian';
+    document.getElementById('product-form').action = `${basePembelianUrl}/${encodeURIComponent(item.sku)}`;
+    document.getElementById('field-method').value = 'PUT';
+    document.getElementById('field-name').value = item.name;
+    document.getElementById('field-sku').value = item.sku;
+    document.getElementById('field-sku').readOnly = true;
+    document.getElementById('field-sku').classList.add('bg-light-surface-variant');
+    document.getElementById('field-brand').value = item.brand;
+    document.getElementById('field-supplier').value = item.supplier;
+    document.getElementById('field-price').value = item.buy_price;
+    document.getElementById('field-stock-label').textContent = 'Total Stok Saat Ini';
+    document.getElementById('field-stock').min = 0;
+    document.getElementById('field-stock').value = item.stock;
+    document.getElementById('imei-input-wrap').hidden = true;
+    document.getElementById('field-imei').checked = Boolean(item.imei_synced);
+    productModal.showModal();
+  };
+
+  window.openDelete = function(sku) {
+    const item = products.find(p => p.sku === sku);
+    if (!item) return;
+    document.getElementById('delete-form').action = `${basePembelianUrl}/${encodeURIComponent(item.sku)}`;
+    document.getElementById('delete-desc').textContent = `Batch "${item.name}" (${item.sku}) akan dihapus dari daftar stok masuk.`;
+    deleteModal.showModal();
+  };
+
+  document.getElementById('btn-close-modal').addEventListener('click', () => productModal.close());
+  document.getElementById('btn-cancel-modal').addEventListener('click', () => productModal.close());
+  document.getElementById('btn-cancel-delete').addEventListener('click', () => deleteModal.close());
+
+  document.querySelectorAll('.brand-chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeBrand = btn.dataset.brand;
+      currentPage = 1;
+      document.querySelectorAll('.brand-chip').forEach(b => {
+        b.className = b.dataset.brand === activeBrand
+          ? 'brand-chip px-gutter-md py-gutter-xs rounded-full font-label text-label-sm bg-light-primary text-light-on-primary transition-colors duration-state-change'
+          : 'brand-chip px-gutter-md py-gutter-xs rounded-full font-label text-label-sm bg-light-surface-variant text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change';
+      });
+      render();
+    });
+  });
+
+  searchInput.addEventListener('input', () => { currentPage = 1; render(); });
+  statusFilter.addEventListener('change', () => { currentPage = 1; render(); });
+  render();
+</script>
+@endpush

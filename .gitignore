@@ -1,0 +1,68 @@
+# Environment & secrets
+.env
+.env.*
+.env.example
+/auth.json
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Firebase credentials, config & local CLI/emulator artifacts
+/storage/app/firebase-credentials.json
+*firebase-adminsdk*.json
+*service-account*.json
+*serviceAccount*.json
+firebase-credentials*.json
+google-services.json
+GoogleService-Info.plist
+firebase.json
+.firebaserc
+firestore.rules
+firebase.rules
+firestore.indexes.json
+firebase.indexes.json
+/.firebase/
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+database-debug.log*
+emulator-data/
+.firebase-emulator/
+
+# Vercel local CLI artifacts
+/.vercel
+
+# Dependencies & compiled assets
+/node_modules
+/vendor
+/public/build
+/public/fonts-manifest.dev.json
+/public/hot
+/public/storage
+
+# Laravel storage, caches & logs
+*.log
+/storage/*.key
+/storage/pail
+/bootstrap/cache/*.php
+!/bootstrap/cache/.gitignore
+
+# Testing & QA caches
+.phpunit.result.cache
+/.phpunit.cache
+
+# IDE, AI editors & OS files
+.phpactor.json
+/.codex
+/.cursor/
+/.idea
+/.nova
+/.vscode
+/.zed
+_ide_helper.php
+_ide_helper_models.php
+Homestead.json
+Homestead.yaml
+.DS_Store
+Thumbs.db
