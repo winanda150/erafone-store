@@ -152,10 +152,10 @@
                     <div class="inline-flex items-center bg-light-surface-variant p-gutter-xs rounded" role="group"
                         aria-label="Rentang waktu">
                         <button type="button" data-range="7d"
-                            class="range-btn px-gutter-sm sm:px-gutter-md py-gutter-xs rounded font-label text-label-sm bg-light-surface-card text-light-on-surface">7
+                            class="range-btn px-gutter-sm sm:px-gutter-md py-gutter-xs rounded font-label text-label-sm transition-colors duration-state-change bg-light-surface-card text-light-on-surface">7
                             Hari</button>
                         <button type="button" data-range="30d"
-                            class="range-btn px-gutter-sm sm:px-gutter-md py-gutter-xs rounded font-label text-label-sm text-light-on-surface-variant">30
+                            class="range-btn px-gutter-sm sm:px-gutter-md py-gutter-xs rounded font-label text-label-sm transition-colors duration-state-change text-light-on-surface-variant hover:text-light-on-surface">30
                             Hari</button>
                     </div>
                 </div>
@@ -257,7 +257,7 @@
                             <span class="font-label text-label-sm tabular-nums">{{ $brand['pct'] }}%</span>
                         </div>
                         <div class="w-full h-2 sm:h-2.5 rounded-full bg-light-surface-variant overflow-hidden">
-                            <div class="h-full {{ $brand['color'] }} rounded-full" style="width: {{ min(100, max(0, (int) $brand['pct'])) }}%">
+                            <div class="brand-bar-fill h-full {{ $brand['color'] }} rounded-full" style="width: {{ min(100, max(0, (int) $brand['pct'])) }}%; --bar-delay: {{ $loop->index * 90 }}ms;">
                             </div>
                         </div>
                     </div>
@@ -306,102 +306,25 @@
 @push('scripts')
     <script nonce="{{ $cspNonce ?? '' }}">
         const chartData = @json($chartData);
-        const ctx = document.getElementById('sales-chart').getContext('2d');
-        const salesChart = new Chart(ctx, {
-            type: 'bar',
-            data: {
-                labels: chartData['7d'].labels,
-                datasets: [{
-                        label: 'Penjualan (unit)',
-                        data: chartData['7d'].sales,
-                        backgroundColor: '#EA2327',
-                        borderRadius: 4,
-                        barPercentage: 0.72,
-                        categoryPercentage: 0.62
-                    },
-                    {
-                        label: 'Pembelian (unit)',
-                        data: chartData['7d'].buy,
-                        backgroundColor: '#C8C5CA',
-                        borderRadius: 4,
-                        barPercentage: 0.72,
-                        categoryPercentage: 0.62
-                    }
-                ]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                animation: false,
-                plugins: {
-                    legend: {
-                        display: false
-                    },
-                    tooltip: {
-                        backgroundColor: '#1B1B1E',
-                        titleFont: {
-                            family: 'Instrument Sans',
-                            size: 12,
-                            weight: '600'
-                        },
-                        bodyFont: {
-                            family: 'Instrument Sans',
-                            size: 12
-                        },
-                        padding: 10,
-                        cornerRadius: 6
-                    }
-                },
-                scales: {
-                    x: {
-                        grid: {
-                            display: false
-                        },
-                        border: {
-                            color: '#E4E1E6'
-                        },
-                        ticks: {
-                            color: '#1B1B1E',
-                            font: {
-                                family: 'Instrument Sans',
-                                size: 12,
-                                weight: '500'
-                            }
-                        }
-                    },
-                    y: {
-                        beginAtZero: true,
-                        grid: {
-                            color: '#EEEEF2'
-                        },
-                        border: {
-                            display: false
-                        },
-                        ticks: {
-                            color: '#5F5E61',
-                            font: {
-                                family: 'Spline Sans Mono',
-                                size: 11
-                            },
-                            precision: 0
-                        }
-                    }
-                }
-            }
-        });
+        const salesChart = window.erafoneCreateComparisonChart(
+            document.getElementById('sales-chart'),
+            chartData['7d']
+        );
 
         document.querySelectorAll('.range-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 const range = btn.dataset.range;
                 document.querySelectorAll('.range-btn').forEach(b => {
                     b.className = b === btn ?
-                        'range-btn px-gutter-md py-gutter-xs rounded font-label text-label-sm bg-light-surface-card text-light-on-surface' :
-                        'range-btn px-gutter-md py-gutter-xs rounded font-label text-label-sm text-light-on-surface-variant';
+                        'range-btn px-gutter-sm sm:px-gutter-md py-gutter-xs rounded font-label text-label-sm transition-colors duration-state-change bg-light-surface-card text-light-on-surface' :
+                        'range-btn px-gutter-sm sm:px-gutter-md py-gutter-xs rounded font-label text-label-sm transition-colors duration-state-change text-light-on-surface-variant hover:text-light-on-surface';
                 });
-                salesChart.data.labels = chartData[range].labels;
-                salesChart.data.datasets[0].data = chartData[range].sales;
-                salesChart.data.datasets[1].data = chartData[range].buy;
-                salesChart.update();
+                if (salesChart && chartData[range]) {
+                    salesChart.data.labels = chartData[range].labels;
+                    salesChart.data.datasets[0].data = chartData[range].sales;
+                    salesChart.data.datasets[1].data = chartData[range].buy;
+                    salesChart.update();
+                }
             });
         });
     </script>

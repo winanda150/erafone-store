@@ -142,8 +142,8 @@
         <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-on-surface-variant"><span class="w-2.5 h-2.5 rounded-sm bg-light-outline-strong"></span>Pembelian</span>
       </div>
       <div class="inline-flex items-center bg-light-surface-variant p-gutter-xs rounded" role="group" aria-label="Rentang waktu laporan">
-        <a href="{{ route('laporan.index', ['range' => '7d']) }}" class="px-gutter-sm sm:px-gutter-md py-gutter-xs rounded font-label text-label-sm {{ $range === '7d' ? 'bg-light-surface-card text-light-on-surface' : 'text-light-on-surface-variant' }}">7 Hari</a>
-        <a href="{{ route('laporan.index', ['range' => '30d']) }}" class="px-gutter-sm sm:px-gutter-md py-gutter-xs rounded font-label text-label-sm {{ $range === '30d' ? 'bg-light-surface-card text-light-on-surface' : 'text-light-on-surface-variant' }}">30 Hari</a>
+        <a href="{{ route('laporan.index', ['range' => '7d']) }}" class="px-gutter-sm sm:px-gutter-md py-gutter-xs rounded font-label text-label-sm transition-colors duration-state-change {{ $range === '7d' ? 'bg-light-surface-card text-light-on-surface' : 'text-light-on-surface-variant hover:text-light-on-surface' }}">7 Hari</a>
+        <a href="{{ route('laporan.index', ['range' => '30d']) }}" class="px-gutter-sm sm:px-gutter-md py-gutter-xs rounded font-label text-label-sm transition-colors duration-state-change {{ $range === '30d' ? 'bg-light-surface-card text-light-on-surface' : 'text-light-on-surface-variant hover:text-light-on-surface' }}">30 Hari</a>
       </div>
     </div>
   </header>
@@ -448,28 +448,9 @@
   statusFilter.addEventListener('change', () => { currentPage = 1; render(); });
   render();
 
-  new Chart(document.getElementById('report-chart').getContext('2d'), {
-    type: 'bar',
-    data: {
-      labels: chartData[activeRange].labels,
-      datasets: [
-        { label: 'Penjualan (unit)', data: chartData[activeRange].sales, backgroundColor: '#EA2327', borderRadius: 4, barPercentage: 0.72, categoryPercentage: 0.62 },
-        { label: 'Pembelian (unit)', data: chartData[activeRange].buy, backgroundColor: '#C8C5CA', borderRadius: 4, barPercentage: 0.72, categoryPercentage: 0.62 }
-      ]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      animation: false,
-      plugins: {
-        legend: { display: false },
-        tooltip: { backgroundColor: '#1B1B1E', padding: 10, cornerRadius: 6 }
-      },
-      scales: {
-        x: { grid: { display: false }, border: { color: '#E4E1E6' }, ticks: { color: '#1B1B1E', font: { family: 'Instrument Sans', size: 12, weight: '500' } } },
-        y: { beginAtZero: true, grid: { color: '#EEEEF2' }, border: { display: false }, ticks: { color: '#5F5E61', font: { family: 'Spline Sans Mono', size: 11 }, precision: 0 } }
-      }
-    }
-  });
+  window.erafoneCreateComparisonChart(
+    document.getElementById('report-chart'),
+    chartData[activeRange]
+  );
 </script>
 @endpush

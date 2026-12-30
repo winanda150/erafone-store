@@ -344,6 +344,117 @@
     return { safePage, start, end };
   };
 
+  window.erafoneCreateComparisonChart = function (canvas, series) {
+    if (!canvas || typeof Chart === 'undefined') return null;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let initialReveal = true;
+
+    const chart = new Chart(canvas.getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels: series.labels,
+        datasets: [
+          {
+            label: 'Penjualan (unit)',
+            data: series.sales,
+            backgroundColor: '#EA2327',
+            hoverBackgroundColor: '#C00014',
+            borderRadius: 6,
+            borderSkipped: 'bottom',
+            barPercentage: 0.72,
+            categoryPercentage: 0.62,
+          },
+          {
+            label: 'Pembelian (unit)',
+            data: series.buy,
+            backgroundColor: '#C8C5CA',
+            hoverBackgroundColor: '#9E9BA2',
+            borderRadius: 6,
+            borderSkipped: 'bottom',
+            barPercentage: 0.72,
+            categoryPercentage: 0.62,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: {
+          mode: 'index',
+          intersect: false,
+        },
+        animation: reducedMotion ? false : {
+          duration: 850,
+          easing: 'easeOutQuart',
+          delay: (ctx) => {
+            if (!initialReveal || ctx.type !== 'data' || ctx.mode !== 'default') return 0;
+            return (ctx.dataIndex * 55) + (ctx.datasetIndex * 110);
+          },
+          onComplete: () => {
+            initialReveal = false;
+          },
+        },
+        transitions: {
+          active: {
+            animation: {
+              duration: reducedMotion ? 0 : 180,
+              easing: 'easeOutQuad',
+            },
+          },
+          resize: {
+            animation: {
+              duration: 0,
+            },
+          },
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            animation: reducedMotion ? false : { duration: 200, easing: 'easeOutQuad' },
+            backgroundColor: '#1B1B1E',
+            titleFont: { family: 'Instrument Sans', size: 12, weight: '600' },
+            bodyFont: { family: 'Instrument Sans', size: 12 },
+            padding: 10,
+            cornerRadius: 8,
+            boxPadding: 5,
+            usePointStyle: true,
+            callbacks: {
+              label: (ctx) => ` ${ctx.dataset.label.replace(' (unit)', '')}: ${ctx.parsed.y} unit`,
+            },
+          },
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            border: { color: '#E4E1E6' },
+            ticks: {
+              color: '#1B1B1E',
+              font: { family: 'Instrument Sans', size: 12, weight: '500' },
+            },
+          },
+          y: {
+            beginAtZero: true,
+            grid: { color: '#EEEEF2' },
+            border: { display: false },
+            ticks: {
+              color: '#5F5E61',
+              font: { family: 'Spline Sans Mono', size: 11 },
+              precision: 0,
+            },
+          },
+        },
+      },
+    });
+
+    if (document.fonts && document.fonts.status !== 'loaded') {
+      document.fonts.ready.then(() => {
+        if (!chart.animating) chart.draw();
+      });
+    }
+
+    return chart;
+  };
+
   window.showToast = function (msg) {
     const toast = document.getElementById('toast');
     document.getElementById('toast-message').textContent = msg;
