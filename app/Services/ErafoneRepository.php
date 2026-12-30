@@ -2,6 +2,12 @@
 
 namespace App\Services;
 
+use App\Models\ActivityLog;
+use App\Models\FirestoreModel;
+use App\Models\Product;
+use App\Models\ProductImei;
+use App\Models\Purchase;
+use App\Models\Sale;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -387,38 +393,41 @@ class ErafoneRepository
     // ------------------------------------------------------------------
 
     /**
-     * @return array<int, array<string, mixed>>
+     * @return array<int, Product>
      */
     public function listProducts(): array
     {
-        $docs = $this->firestore->listDocuments('products');
-        usort($docs, fn (array $a, array $b): int => strcmp((string) ($b['updated_at'] ?? ''), (string) ($a['updated_at'] ?? '')));
+        $docs = $this->firestore->listDocuments(Product::COLLECTION);
+        $products = array_map(fn (array $doc): Product => new Product($doc), $docs);
+        usort($products, fn (Product $a, Product $b): int => strcmp((string) ($b->updated_at ?? ''), (string) ($a->updated_at ?? '')));
 
-        return $docs;
+        return $products;
     }
 
     /**
-     * @return array<int, array<string, mixed>>
+     * @return array<int, Purchase>
      */
     public function listPurchases(): array
     {
-        $docs = $this->firestore->listDocuments('purchases');
-        usort($docs, fn (array $a, array $b): int => strcmp((string) ($b['created_at'] ?? ''), (string) ($a['created_at'] ?? '')));
+        $docs = $this->firestore->listDocuments(Purchase::COLLECTION);
+        $purchases = array_map(fn (array $doc): Purchase => new Purchase($doc), $docs);
+        usort($purchases, fn (Purchase $a, Purchase $b): int => strcmp((string) ($b->created_at ?? ''), (string) ($a->created_at ?? '')));
 
-        return $docs;
+        return $purchases;
     }
 
     /**
-     * @return array<int, array<string, mixed>>
+     * @return array<int, ProductImei>
      */
     public function listImeis(?string $status = null): array
     {
-        $docs = $this->firestore->listDocuments('product_imeis');
+        $docs = $this->firestore->listDocuments(ProductImei::COLLECTION);
+        $imeis = array_map(fn (array $doc): ProductImei => new ProductImei($doc), $docs);
         if ($status !== null) {
-            $docs = array_values(array_filter($docs, fn (array $item): bool => ($item['status'] ?? '') === $status));
+            $imeis = array_values(array_filter($imeis, fn (ProductImei $item): bool => $item->status === $status));
         }
 
-        return $docs;
+        return $imeis;
     }
 
     /**
@@ -426,9 +435,8 @@ class ErafoneRepository
      * registering 15-digit IMEIs when provided or generated.
      *
      * @param  array<string, mixed>  $data
-     * @return array<string, mixed>
      */
-    public function recordPurchase(array $data, User $actor): array
+    public function recordPurchase(array $data, User $actor): Product
     {
         $sku = strtoupper(trim((string) $data['sku']));
         if (preg_match('/^[A-Z0-9][A-Z0-9_-]{2,39}$/', $sku) !== 1) {
@@ -467,7 +475,7 @@ class ErafoneRepository
             $poCode,
             $actor,
             $now
-        ): array {
+        ): Product {
             $existingProduct = $tx->get('products', $sku);
             $newStock = $existingProduct ? ((int) ($existingProduct['stock'] ?? 0) + $qty) : $qty;
 
@@ -538,15 +546,14 @@ class ErafoneRepository
                 'created_at' => $now,
             ]);
 
-            return $productPayload;
+            return new Product($productPayload);
         });
     }
 
     /**
      * @param  array<string, mixed>  $data
-     * @return array<string, mixed>
      */
-    public function updateProductBatch(string $sku, array $data, User $actor): array
+    public function updateProductBatch(string $sku, array $data, User $actor): Product
     {
         $targetSku = strtoupper(trim($sku));
         if (preg_match('/^[A-Z0-9][A-Z0-9_-]{2,39}$/', $targetSku) !== 1) {
@@ -581,7 +588,7 @@ class ErafoneRepository
             ),
         ]);
 
-        return array_merge($existing, $fields);
+        return new Product(array_merge($existing, $fields));
     }
 
     public function deleteProductBatch(string $sku, User $actor): string
@@ -614,21 +621,21 @@ class ErafoneRepository
     // ------------------------------------------------------------------
 
     /**
-     * @return array<int, array<string, mixed>>
+     * @return array<int, Sale>
      */
     public function listSales(): array
     {
-        $docs = $this->firestore->listDocuments('sales');
-        usort($docs, fn (array $a, array $b): int => strcmp((string) ($b['created_at'] ?? ''), (string) ($a['created_at'] ?? '')));
+        $docs = $this->firestore->listDocuments(Sale::COLLECTION);
+        $sales = array_map(fn (array $doc): Sale => new Sale($doc), $docs);
+        usort($sales, fn (Sale $a, Sale $b): int => strcmp((string) ($b->created_at ?? ''), (string) ($a->created_at ?? '')));
 
-        return $docs;
+        return $sales;
     }
 
     /**
      * @param  array<string, mixed>  $data
-     * @return array<string, mixed>
      */
-    public function recordSale(array $data, User $actor): array
+    public function recordSale(array $data, User $actor): Sale
     {
         $imei = trim((string) $data['imei']);
         if (preg_match('/^\d{15}$/', $imei) !== 1) {
@@ -652,7 +659,7 @@ class ErafoneRepository
             $actor,
             $now,
             $data
-        ): array {
+        ): Sale {
             if ($tx->get('sales', $invoiceCode) !== null) {
                 $invoiceCode = 'INV-ERF-' . date('ymd') . '-' . strtoupper(bin2hex(random_bytes(4)));
             }
@@ -744,26 +751,27 @@ class ErafoneRepository
                 'created_at' => $now,
             ]);
 
-            return $salePayload;
+            return new Sale($salePayload);
         });
     }
 
-    public function markSalePaid(string $code, User $actor): array
+    public function markSalePaid(string $code, User $actor): Sale
     {
         $cleanCode = strtoupper(trim($code));
         if (! FirestoreClient::isValidDocumentId($cleanCode)) {
             throw ValidationException::withMessages(['code' => 'Kode invoice tidak valid.']);
         }
 
-        return $this->firestore->runTransaction(function (FirestoreTransaction $tx) use ($cleanCode, $actor): array {
-            $existing = $tx->get('sales', $cleanCode);
+        return $this->firestore->runTransaction(function (FirestoreTransaction $tx) use ($cleanCode, $actor): Sale {
+            $existing = $tx->get(Sale::COLLECTION, $cleanCode);
             if (! $existing) {
                 throw ValidationException::withMessages(['code' => 'Invoice tidak ditemukan.']);
             }
 
-            $this->authorizeSaleBranchAccess($existing, $actor);
+            $sale = new Sale($existing);
+            $this->authorizeSaleBranchAccess($sale, $actor);
 
-            if (($existing['status'] ?? '') === 'Lunas') {
+            if ($sale->isPaid()) {
                 throw ValidationException::withMessages(['code' => "Invoice {$cleanCode} sudah berstatus Lunas."]);
             }
 
@@ -773,41 +781,34 @@ class ErafoneRepository
                 'updated_at' => $now,
             ];
 
-            $tx->update('sales', $cleanCode, $fields);
-            $tx->set('activity_logs', 'LOG-' . date('ymdHis') . '-' . strtoupper(substr(bin2hex(random_bytes(2)), 0, 4)), [
+            $tx->update(Sale::COLLECTION, $cleanCode, $fields);
+            $tx->set(ActivityLog::COLLECTION, 'LOG-' . date('ymdHis') . '-' . strtoupper(substr(bin2hex(random_bytes(2)), 0, 4)), [
                 'title' => "Penjualan • {$actor->branch}",
-                'description' => "{$cleanCode} ({$existing['customer']}) ditandai Lunas",
+                'description' => "{$cleanCode} ({$sale->customer}) ditandai Lunas",
                 'module' => 'penjualan',
                 'actor_nip' => $actor->nip,
                 'created_at' => $now,
             ]);
 
-            return array_merge($existing, $fields);
+            return new Sale(array_merge($existing, $fields));
         });
     }
 
     /**
      * Ensure non-Area Manager staff can only mutate invoices belonging to their assigned branch or recorded by themselves.
-     *
-     * @param  array<string, mixed>  $sale
      */
-    private function authorizeSaleBranchAccess(array $sale, User $actor): void
+    private function authorizeSaleBranchAccess(Sale $sale, User $actor): void
     {
         if ($actor->isAreaManager()) {
             return;
         }
 
-        if (($sale['user_nip'] ?? '') !== '' && $sale['user_nip'] === $actor->nip) {
+        if ($sale->user_nip !== '' && $sale->user_nip === $actor->nip) {
             return;
         }
 
         $actorBranch = strtolower(trim($actor->branch));
-        $saleBranch = strtolower(trim((string) ($sale['branch'] ?? '')));
-
-        if ($saleBranch === '' && ! empty($sale['cashier']) && str_contains((string) $sale['cashier'], '•')) {
-            $parts = explode('•', (string) $sale['cashier'], 2);
-            $saleBranch = strtolower(trim($parts[1] ?? ''));
-        }
+        $saleBranch = strtolower($sale->resolveBranch());
 
         if ($actorBranch !== '' && $saleBranch !== '' && $actorBranch === $saleBranch) {
             return;
@@ -838,28 +839,28 @@ class ErafoneRepository
         $purchases = $this->listPurchases();
         $logs = $this->listRecentLogs(5);
 
-        $salesTotal = array_sum(array_map(fn (array $s): float => (float) ($s['total'] ?? 0), $sales));
-        $salesUnits = array_sum(array_map(fn (array $s): int => max(1, (int) ($s['qty'] ?? 1)), $sales));
-        $totalUnitsIn = array_sum(array_map(fn (array $p): int => (int) ($p['stock'] ?? 0), $products));
+        $salesTotal = array_sum(array_map(fn (Sale $s): float => (float) ($s->total ?? 0), $sales));
+        $salesUnits = array_sum(array_map(fn (Sale $s): int => $s->units(), $sales));
+        $totalUnitsIn = array_sum(array_map(fn (Product $p): int => (int) ($p->stock ?? 0), $products));
         $activePoCount = count($purchases);
         $lowStockProducts = array_values(array_filter(
             $products,
-            fn (array $p): bool => (int) ($p['stock'] ?? 0) < 10
+            fn (Product $p): bool => (int) ($p->stock ?? 0) < 10
         ));
         $imeiPendingCount = count(array_filter(
             $products,
-            fn (array $p): bool => ! (bool) ($p['imei_synced'] ?? true)
+            fn (Product $p): bool => ! $p->isImeiSynced()
         ));
 
-        $watchProducts = array_map(fn (array $p): array => [...$p, 'is_watch' => false], $lowStockProducts);
+        $watchProducts = array_map(fn (Product $p): Product => $p->withWatchFlag(false), $lowStockProducts);
         if (count($watchProducts) < 3) {
             $nonCritical = array_values(array_filter(
                 $products,
-                fn (array $p): bool => (int) ($p['stock'] ?? 0) >= 10
+                fn (Product $p): bool => (int) ($p->stock ?? 0) >= 10
             ));
-            usort($nonCritical, fn (array $a, array $b): int => ((int) ($a['stock'] ?? 0)) <=> ((int) ($b['stock'] ?? 0)));
+            usort($nonCritical, fn (Product $a, Product $b): int => ((int) ($a->stock ?? 0)) <=> ((int) ($b->stock ?? 0)));
             foreach (array_slice($nonCritical, 0, 3 - count($watchProducts)) as $item) {
-                $watchProducts[] = [...$item, 'is_watch' => true];
+                $watchProducts[] = $item->withWatchFlag(true);
             }
         }
 
@@ -876,18 +877,18 @@ class ErafoneRepository
         if (is_array($trendDoc['brand_units'] ?? null)) {
             $brandCounts = array_map('intval', $trendDoc['brand_units']);
             foreach ($sales as $sale) {
-                $createdAt = (string) ($sale['created_at'] ?? '');
+                $createdAt = (string) ($sale->created_at ?? '');
                 if ($seededAt !== '' && $createdAt !== '' && strcmp($createdAt, $seededAt) <= 0) {
                     continue;
                 }
-                $brand = (string) ($sale['brand'] ?? 'Lainnya');
-                $brandCounts[$brand] = ($brandCounts[$brand] ?? 0) + max(1, (int) ($sale['qty'] ?? 1));
+                $brand = (string) ($sale->brand ?: 'Lainnya');
+                $brandCounts[$brand] = ($brandCounts[$brand] ?? 0) + $sale->units();
             }
         } else {
             $brandCounts = [];
             foreach ($sales as $sale) {
-                $brand = (string) ($sale['brand'] ?? 'Lainnya');
-                $brandCounts[$brand] = ($brandCounts[$brand] ?? 0) + max(1, (int) ($sale['qty'] ?? 1));
+                $brand = (string) ($sale->brand ?: 'Lainnya');
+                $brandCounts[$brand] = ($brandCounts[$brand] ?? 0) + $sale->units();
             }
         }
 
@@ -917,7 +918,7 @@ class ErafoneRepository
         $chart7d = $this->buildDailyChartSeries($sales, $purchases, 7, $trendDoc);
         $chart30d = $this->buildWeeklyChartSeries($sales, $purchases, $trendDoc);
         $weeklyUnitsSold = array_sum(array_map('intval', $chart7d['sales'] ?? []));
-        $topSkuName = (string) ($trendDoc['top_sku'] ?? ($sales[0]['product'] ?? 'iPhone 18 Pro'));
+        $topSkuName = (string) ($trendDoc['top_sku'] ?? ($sales[0]->product ?? 'iPhone 18 Pro'));
 
         return [
             'salesTotal' => $salesTotal,
@@ -957,15 +958,15 @@ class ErafoneRepository
 
         $buyPriceBySku = [];
         foreach ($products as $prod) {
-            $buyPriceBySku[(string) ($prod['sku'] ?? '')] = (float) ($prod['buy_price'] ?? 0);
+            $buyPriceBySku[(string) ($prod->sku ?? '')] = (float) ($prod->buy_price ?? 0);
         }
 
         $days = $range === '7d' ? 7 : 30;
         $cutoff = now()->subDays($days);
 
         $filterByDate = function (array $items) use ($cutoff): array {
-            return array_values(array_filter($items, function (array $item) use ($cutoff): bool {
-                $raw = (string) ($item['created_at'] ?? $item['updated_at'] ?? '');
+            return array_values(array_filter($items, function (FirestoreModel $item) use ($cutoff): bool {
+                $raw = (string) ($item->created_at ?? $item->updated_at ?? '');
                 if ($raw === '') {
                     return true;
                 }
@@ -986,17 +987,17 @@ class ErafoneRepository
             $filteredPurchases = $purchases;
         }
 
-        $salesTotal = array_sum(array_map(fn (array $s): float => (float) ($s['total'] ?? 0), $filteredSales));
-        $salesUnits = array_sum(array_map(fn (array $s): int => max(1, (int) ($s['qty'] ?? 1)), $filteredSales));
-        $purchaseTotal = array_sum(array_map(fn (array $p): float => (float) ($p['total'] ?? 0), $filteredPurchases));
+        $salesTotal = array_sum(array_map(fn (Sale $s): float => (float) ($s->total ?? 0), $filteredSales));
+        $salesUnits = array_sum(array_map(fn (Sale $s): int => $s->units(), $filteredSales));
+        $purchaseTotal = array_sum(array_map(fn (Purchase $p): float => (float) ($p->total ?? 0), $filteredPurchases));
 
-        $allReturImeis = array_values(array_filter($imeis, fn (array $i): bool => ($i['status'] ?? '') === 'retur'));
+        $allReturImeis = array_values(array_filter($imeis, fn (ProductImei $i): bool => $i->isReturned()));
         $returImeis = $filterByDate($allReturImeis);
-        $lossTotal = array_sum(array_map(function (array $i) use ($buyPriceBySku): float {
-            if (isset($i['loss_amount']) && (float) $i['loss_amount'] > 0) {
-                return (float) $i['loss_amount'];
+        $lossTotal = array_sum(array_map(function (ProductImei $i) use ($buyPriceBySku): float {
+            if (isset($i->loss_amount) && (float) $i->loss_amount > 0) {
+                return (float) $i->loss_amount;
             }
-            $sku = (string) ($i['sku'] ?? '');
+            $sku = (string) ($i->sku ?? '');
 
             return ($buyPriceBySku[$sku] ?? 0) > 0 ? $buyPriceBySku[$sku] : 4500000.0;
         }, $returImeis));
@@ -1010,7 +1011,7 @@ class ErafoneRepository
             ? now()->subDays(6)->format('d M') . ' - ' . now()->format('d M Y')
             : now()->subDays(29)->format('d M') . ' - ' . now()->format('d M Y');
 
-        $lunasCount = count(array_filter($filteredSales, fn (array $s): bool => ($s['status'] ?? '') === 'Lunas'));
+        $lunasCount = count(array_filter($filteredSales, fn (Sale $s): bool => $s->isPaid()));
         $waitingCount = count($filteredSales) - $lunasCount;
 
         $trendDoc = $this->firestore->getDocument('reports', 'TREND-BASELINE');
@@ -1414,27 +1415,19 @@ class ErafoneRepository
     // ------------------------------------------------------------------
 
     /**
-     * @return array<int, array<string, mixed>>
+     * @return array<int, ActivityLog>
      */
     public function listRecentLogs(int $limit = 5): array
     {
-        $docs = $this->firestore->listDocuments('activity_logs');
-        usort($docs, fn (array $a, array $b): int => strcmp((string) ($b['created_at'] ?? ''), (string) ($a['created_at'] ?? '')));
+        $docs = $this->firestore->listDocuments(ActivityLog::COLLECTION);
+        $logs = array_map(fn (array $doc): ActivityLog => new ActivityLog($doc), $docs);
+        usort($logs, fn (ActivityLog $a, ActivityLog $b): int => strcmp((string) ($b->created_at ?? ''), (string) ($a->created_at ?? '')));
 
-        return array_map(function (array $log): array {
-            $raw = (string) ($log['created_at'] ?? '');
-            $timeAgo = 'Baru saja';
-            if ($raw !== '') {
-                try {
-                    $timeAgo = Carbon::parse($raw)->diffForHumans();
-                } catch (\Throwable) {
-                    $timeAgo = 'Baru saja';
-                }
-            }
-            $log['time_ago'] = $timeAgo;
+        return array_map(function (ActivityLog $log): ActivityLog {
+            $log->setAttribute('time_ago', $log->resolveTimeAgo());
 
             return $log;
-        }, array_slice($docs, 0, $limit));
+        }, array_slice($logs, 0, $limit));
     }
 
     private function sanitizeText(string $input): string
@@ -1510,8 +1503,8 @@ class ErafoneRepository
     }
 
     /**
-     * @param  array<int, array<string, mixed>>  $sales
-     * @param  array<int, array<string, mixed>>  $purchases
+     * @param  array<int, Sale>  $sales
+     * @param  array<int, Purchase>  $purchases
      * @param  array<string, mixed>|null  $trendDoc
      * @return array<string, mixed>
      */
@@ -1526,28 +1519,28 @@ class ErafoneRepository
         $labelToIndex = array_flip($labels);
 
         foreach ($sales as $s) {
-            $createdAt = (string) ($s['created_at'] ?? '');
+            $createdAt = (string) ($s->created_at ?? '');
             if ($seededAt !== '' && $createdAt !== '' && strcmp($createdAt, $seededAt) <= 0) {
                 continue;
             }
             try {
                 $dayLabel = $dayMap[Carbon::parse($createdAt)->format('D')] ?? 'Min';
                 $idx = $labelToIndex[$dayLabel] ?? (count($labels) - 1);
-                $salesSeries[$idx] = ($salesSeries[$idx] ?? 0) + max(1, (int) ($s['qty'] ?? 1));
+                $salesSeries[$idx] = ($salesSeries[$idx] ?? 0) + $s->units();
             } catch (\Throwable) {
                 // Ignore malformed timestamp
             }
         }
 
         foreach ($purchases as $p) {
-            $createdAt = (string) ($p['created_at'] ?? '');
+            $createdAt = (string) ($p->created_at ?? '');
             if ($seededAt !== '' && $createdAt !== '' && strcmp($createdAt, $seededAt) <= 0) {
                 continue;
             }
             try {
                 $dayLabel = $dayMap[Carbon::parse($createdAt)->format('D')] ?? 'Min';
                 $idx = $labelToIndex[$dayLabel] ?? (count($labels) - 1);
-                $buySeries[$idx] = ($buySeries[$idx] ?? 0) + (int) ($p['qty'] ?? 0);
+                $buySeries[$idx] = ($buySeries[$idx] ?? 0) + (int) ($p->qty ?? 0);
             } catch (\Throwable) {
                 // Ignore malformed timestamp
             }
@@ -1561,8 +1554,8 @@ class ErafoneRepository
     }
 
     /**
-     * @param  array<int, array<string, mixed>>  $sales
-     * @param  array<int, array<string, mixed>>  $purchases
+     * @param  array<int, Sale>  $sales
+     * @param  array<int, Purchase>  $purchases
      * @param  array<string, mixed>|null  $trendDoc
      * @return array<string, mixed>
      */
@@ -1575,19 +1568,19 @@ class ErafoneRepository
         $lastIdx = max(0, count($labels) - 1);
 
         foreach ($sales as $s) {
-            $createdAt = (string) ($s['created_at'] ?? '');
+            $createdAt = (string) ($s->created_at ?? '');
             if ($seededAt !== '' && $createdAt !== '' && strcmp($createdAt, $seededAt) <= 0) {
                 continue;
             }
-            $salesSeries[$lastIdx] = ($salesSeries[$lastIdx] ?? 0) + max(1, (int) ($s['qty'] ?? 1));
+            $salesSeries[$lastIdx] = ($salesSeries[$lastIdx] ?? 0) + $s->units();
         }
 
         foreach ($purchases as $p) {
-            $createdAt = (string) ($p['created_at'] ?? '');
+            $createdAt = (string) ($p->created_at ?? '');
             if ($seededAt !== '' && $createdAt !== '' && strcmp($createdAt, $seededAt) <= 0) {
                 continue;
             }
-            $buySeries[$lastIdx] = ($buySeries[$lastIdx] ?? 0) + (int) ($p['qty'] ?? 0);
+            $buySeries[$lastIdx] = ($buySeries[$lastIdx] ?? 0) + (int) ($p->qty ?? 0);
         }
 
         return [

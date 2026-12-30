@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Sale;
 use App\Services\ErafoneRepository;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\RedirectResponse;
@@ -25,8 +26,8 @@ class PenjualanController extends Controller
         $availableImeis = $this->repository->listImeis('tersedia');
 
         $shiftCutoff = now()->subHours(12);
-        $shiftSales = array_values(array_filter($sales, function (array $s) use ($shiftCutoff): bool {
-            $raw = (string) ($s['created_at'] ?? '');
+        $shiftSales = array_values(array_filter($sales, function (Sale $s) use ($shiftCutoff): bool {
+            $raw = (string) ($s->created_at ?? '');
             if ($raw === '') {
                 return false;
             }
@@ -40,13 +41,13 @@ class PenjualanController extends Controller
             $shiftSales = array_slice($sales, 0, 5);
         }
 
-        $totalValue = array_sum(array_map(fn (array $s): float => (float) ($s['total'] ?? 0), $shiftSales));
-        $totalUnits = array_sum(array_map(fn (array $s): int => max(1, (int) ($s['qty'] ?? 1)), $shiftSales));
-        $lunasSales = array_values(array_filter($shiftSales, fn (array $s): bool => ($s['status'] ?? '') === 'Lunas'));
-        $waitingSales = array_values(array_filter($shiftSales, fn (array $s): bool => ($s['status'] ?? '') === 'Menunggu'));
+        $totalValue = array_sum(array_map(fn (Sale $s): float => (float) ($s->total ?? 0), $shiftSales));
+        $totalUnits = array_sum(array_map(fn (Sale $s): int => $s->units(), $shiftSales));
+        $lunasSales = array_values(array_filter($shiftSales, fn (Sale $s): bool => $s->isPaid()));
+        $waitingSales = array_values(array_filter($shiftSales, fn (Sale $s): bool => $s->isPending()));
 
-        $rekap30Value = array_sum(array_map(fn (array $s): float => (float) ($s['total'] ?? 0), $sales));
-        $rekap30Units = array_sum(array_map(fn (array $s): int => max(1, (int) ($s['qty'] ?? 1)), $sales));
+        $rekap30Value = array_sum(array_map(fn (Sale $s): float => (float) ($s->total ?? 0), $sales));
+        $rekap30Units = array_sum(array_map(fn (Sale $s): int => $s->units(), $sales));
 
         return view('sales.index', [
             'sales' => $sales,
@@ -56,9 +57,9 @@ class PenjualanController extends Controller
             'totalInvoices' => count($shiftSales),
             'totalUnits' => $totalUnits,
             'lunasCount' => count($lunasSales),
-            'lunasValue' => array_sum(array_map(fn (array $s): float => (float) ($s['total'] ?? 0), $lunasSales)),
+            'lunasValue' => array_sum(array_map(fn (Sale $s): float => (float) ($s->total ?? 0), $lunasSales)),
             'waitingCount' => count($waitingSales),
-            'waitingValue' => array_sum(array_map(fn (array $s): float => (float) ($s['total'] ?? 0), $waitingSales)),
+            'waitingValue' => array_sum(array_map(fn (Sale $s): float => (float) ($s->total ?? 0), $waitingSales)),
             'rekap30Value' => $rekap30Value,
             'rekap30Units' => $rekap30Units,
         ]);
@@ -70,7 +71,7 @@ class PenjualanController extends Controller
             'customer' => ['required', 'string', 'max:120'],
             'imei' => ['required', 'string', 'regex:/^\d{15}$/'],
             'sku' => ['nullable', 'string', 'max:40', 'regex:/^[A-Za-z0-9][A-Za-z0-9_-]{2,39}$/'],
-            'method' => ['required', Rule::in(['Tunai / QRIS', 'Kartu Kredit', 'Cicilan 0%'])],
+            'method' => ['required', Rule::in(Sale::PAYMENT_METHODS)],
         ]);
 
         try {
@@ -90,7 +91,7 @@ class PenjualanController extends Controller
         }
 
         return redirect()->route('penjualan.index')
-            ->with('success', "Transaksi {$sale['code']} (IMEI {$sale['imei']}) berhasil dicatat.");
+            ->with('success', "Transaksi {$sale->code} (IMEI {$sale->imei}) berhasil dicatat.");
     }
 
     public function markPaid(Request $request, string $code): RedirectResponse
@@ -110,6 +111,6 @@ class PenjualanController extends Controller
         }
 
         return redirect()->route('penjualan.index')
-            ->with('success', "{$updated['code']} ditandai Lunas.");
+            ->with('success', "{$updated->code} ditandai Lunas.");
     }
 }

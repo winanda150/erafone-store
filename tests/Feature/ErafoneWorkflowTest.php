@@ -2,7 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Models\ActivityLog;
+use App\Models\Product;
+use App\Models\ProductImei;
+use App\Models\Purchase;
+use App\Models\Sale;
 use App\Models\User;
+use App\Services\ErafoneRepository;
 use Illuminate\Http\Client\Request as HttpRequest;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
@@ -467,5 +473,38 @@ class ErafoneWorkflowTest extends TestCase
             ->assertHeader('content-type', 'application/pdf');
         $this->actingAs($areaManager)->get('/laporan/excel?range=30d')->assertOk();
         $this->actingAs($areaManager)->get('/users/export-excel')->assertOk();
+    }
+
+    public function test_repository_hydrates_firestore_domain_models_for_mvc(): void
+    {
+        /** @var ErafoneRepository $repo */
+        $repo = app(ErafoneRepository::class);
+
+        $products = $repo->listProducts();
+        $purchases = $repo->listPurchases();
+        $sales = $repo->listSales();
+        $imeis = $repo->listImeis();
+
+        $this->assertNotEmpty($products);
+        $this->assertInstanceOf(Product::class, $products[0]);
+        $this->assertTrue($products[0]->isLowStock());
+        $this->assertSame('Menipis', $products[0]->stockStatus());
+        $this->assertSame($products[0]->sku, $products[0]['sku']);
+
+        $this->assertNotEmpty($purchases);
+        $this->assertInstanceOf(Purchase::class, $purchases[0]);
+        $this->assertSame(121000000.0, $purchases[0]->calculateTotal());
+
+        $this->assertNotEmpty($sales);
+        $this->assertInstanceOf(Sale::class, $sales[0]);
+        $this->assertTrue($sales[0]->isPending());
+
+        $this->assertNotEmpty($imeis);
+        $this->assertInstanceOf(ProductImei::class, $imeis[0]);
+
+        $repo->logActivity('Test Log', 'Verifikasi model ActivityLog', 'users', 'ERF-USR-001');
+        $logs = $repo->listRecentLogs(1);
+        $this->assertNotEmpty($logs);
+        $this->assertInstanceOf(ActivityLog::class, $logs[0]);
     }
 }

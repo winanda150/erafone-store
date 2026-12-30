@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Product;
+use App\Models\Purchase;
 use App\Services\ErafoneRepository;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,16 +24,16 @@ class PembelianController extends Controller
         $purchases = $this->repository->listPurchases();
 
         $totalValue = array_sum(array_map(
-            fn (array $p): float => (float) ($p['buy_price'] ?? 0) * (int) ($p['stock'] ?? 0),
+            fn (Product $p): float => $p->inventoryValue(),
             $products
         ));
-        $totalStock = array_sum(array_map(fn (array $p): int => (int) ($p['stock'] ?? 0), $products));
+        $totalStock = array_sum(array_map(fn (Product $p): int => (int) ($p->stock ?? 0), $products));
         $lowStockCount = count(array_filter(
             $products,
-            fn (array $p): bool => (int) ($p['stock'] ?? 0) > 0 && (int) ($p['stock'] ?? 0) < 10
+            fn (Product $p): bool => $p->isLowStock()
         ));
-        $imeiSyncedCount = count(array_filter($products, fn (array $p): bool => (bool) ($p['imei_synced'] ?? false)));
-        $purchase30dValue = array_sum(array_map(fn (array $po): float => (float) ($po['total'] ?? 0), $purchases));
+        $imeiSyncedCount = count(array_filter($products, fn (Product $p): bool => $p->isImeiSynced()));
+        $purchase30dValue = array_sum(array_map(fn (Purchase $po): float => $po->calculateTotal(), $purchases));
 
         return view('purchases.index', [
             'products' => $products,
@@ -50,7 +52,7 @@ class PembelianController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:150'],
             'sku' => ['required', 'string', 'max:40', 'regex:/^[A-Za-z0-9][A-Za-z0-9_-]{2,39}$/'],
-            'brand' => ['required', Rule::in(['Apple', 'Samsung', 'OPPO', 'Xiaomi', 'vivo'])],
+            'brand' => ['required', Rule::in(Product::BRANDS)],
             'supplier' => ['required', 'string', 'max:150'],
             'buy_price' => ['required', 'numeric', 'min:100000', 'max:500000000'],
             'sell_price' => ['nullable', 'numeric', 'min:100000', 'max:500000000'],
@@ -76,14 +78,14 @@ class PembelianController extends Controller
         }
 
         return redirect()->route('pembelian.index')
-            ->with('success', "Pembelian {$product['name']} (+{$data['stock']} unit) berhasil dicatat ke Firestore.");
+            ->with('success', "Pembelian {$product->name} (+{$data['stock']} unit) berhasil dicatat ke Firestore.");
     }
 
     public function update(Request $request, string $sku): RedirectResponse
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:150'],
-            'brand' => ['required', Rule::in(['Apple', 'Samsung', 'OPPO', 'Xiaomi', 'vivo'])],
+            'brand' => ['required', Rule::in(Product::BRANDS)],
             'supplier' => ['required', 'string', 'max:150'],
             'buy_price' => ['required', 'numeric', 'min:100000', 'max:500000000'],
             'sell_price' => ['nullable', 'numeric', 'min:100000', 'max:500000000'],
@@ -106,7 +108,7 @@ class PembelianController extends Controller
         }
 
         return redirect()->route('pembelian.index')
-            ->with('success', "Pembelian {$product['name']} berhasil diperbarui.");
+            ->with('success', "Pembelian {$product->name} berhasil diperbarui.");
     }
 
     public function destroy(Request $request, string $sku): RedirectResponse
